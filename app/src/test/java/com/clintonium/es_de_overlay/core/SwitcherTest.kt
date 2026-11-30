@@ -295,6 +295,14 @@ class SwitcherTest {
     }
 
     @Test
+    fun `the summary says off, on, or on with how many things it needs`() {
+        assertEquals("Off", switcherSummary(on = false, missing = 2))
+        assertEquals("On", switcherSummary(on = true, missing = 0))
+        assertEquals("On · needs 1 thing", switcherSummary(on = true, missing = 1))
+        assertEquals("On · needs 3 things", switcherSummary(on = true, missing = 3))
+    }
+
+    @Test
     fun `Quick System Select is no need, disabled or not`() {
         assertEquals(emptyList<SwitcherNeed>(), switcherNeeds(ready.replace("leftrightshoulders", "disabled")))
         assertEquals(emptyList<SwitcherNeed>(), switcherNeeds(ready.lines().filterNot { "QuickSystemSelect" in it }.joinToString("\n")))
