@@ -337,6 +337,8 @@ class MenuOverlay(private val context: Context) {
     var cropArt = true
     /** The look and fonts the menu draws with, set before it opens. */
     var theme = ThemeLook.DEFAULT
+    /** A line under the rows, in the theme's text, while set; [release] clears it. */
+    var note: String? = null
 
     val isOpen get() = root != null
 
@@ -472,6 +474,18 @@ class MenuOverlay(private val context: Context) {
             orientation = LinearLayout.VERTICAL
             addView(titleRow)
             addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            // At the foot of the list column, clear of the rows above and of the help pill at the right; in the
+            // theme's body text a size below the list's, as Game Info's lines are.
+            note?.let {
+                addView(TextView(context).apply {
+                    text = it
+                    typeface = theme.bodyFont
+                    setTextColor(look.bodyText)
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx * 0.8f)
+                    lineHeight = (textPx * 0.8f * look.bodyLineSpacing).toInt()
+                    setPadding(textInset, (textPx * 0.5f).toInt(), textInset, 0)
+                })
+            }
         }
         val image = art
         val artBox = FrameLayout(context).apply {
@@ -577,6 +591,7 @@ class MenuOverlay(private val context: Context) {
         close()
         hidden = false
         title = ""
+        note = null
         art?.recycle()
         art = null
     }

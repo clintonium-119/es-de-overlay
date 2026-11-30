@@ -65,6 +65,18 @@ class Prefs(private val context: Context) {
     var tileAdded: Boolean
         get() = sp.getBoolean("tileAdded", false)
         set(v) = sp.edit { putBoolean("tileAdded", v) }
+    /** Whether setup is behind the player: walked through to Try It, or found with everything ready. */
+    var setupDone: Boolean
+        get() = sp.getBoolean("setupDone", false)
+        set(v) = sp.edit { putBoolean("setupDone", v) }
+    /** Set on reaching Try It until the menu next opens, which then says setup is done. */
+    var menuPending: Boolean
+        get() = sp.getBoolean("menuPending", false)
+        set(v) = sp.edit { putBoolean("menuPending", v) }
+    /** The game ES-DE launched while [menuPending], for settings to name; null before one. */
+    var pendingLaunch: String?
+        get() = sp.getString("pendingLaunch", null)
+        set(v) = sp.edit { putString("pendingLaunch", v) }
     // On by default where ES-DE is the Home app, so a handheld left in ES-DE doesn't stay lit until the battery runs out.
     var sleepWhenIdle: Boolean
         get() = sp.getBoolean("sleepWhenIdle", esdeIsHome())

@@ -239,6 +239,8 @@ class HelperService : Service() {
 
     // Written on the io thread, read on main.
     @Volatile private var launch: Launch? = null
+    // io thread: set once the log has been read since the service started.
+    private var logCaughtUp = false
     @Volatile private var game: GameRef? = null
     @Volatile private var foreground: String? = null
     /**
@@ -597,6 +599,12 @@ class HelperService : Service() {
                     return@post
                 }
                 opening = null
+                // The first open since setup reached Try It says setup is done.
+                val firstOpen = prefs.menuPending
+                if (firstOpen) {
+                    prefs.menuPending = false
+                    prefs.pendingLaunch = null
+                }
                 menu.title = name
                 menu.art = art
                 menu.cropArt = prefs.menuImageCrops
@@ -617,8 +625,8 @@ class HelperService : Service() {
                     // Guides is the row after Resume.
                     guide >= 0 -> guidesList(g, name, guides, { openMenu(g, name, manual, guides, info, start = 1) }, guide)
                     // Manual is the row after Guides or Find Guides, which a game with a manual always has.
-                    reopened != null -> openMenu(g, name, manual, guides, info, start = 2)
-                    else -> openMenu(g, name, manual, guides, info)
+                    reopened != null -> openMenu(g, name, manual, guides, info, start = 2, setupDone = firstOpen)
+                    else -> openMenu(g, name, manual, guides, info, setupDone = firstOpen)
                 }
                 reopened?.let(::view)
                 Log.i(TAG, "menu: open in ${SystemClock.uptimeMillis() - started} ms" + (reopened?.let { ", reopening ${it.name}" } ?: ""))
@@ -1078,14 +1086,25 @@ class HelperService : Service() {
     }
 
     /** Main thread: the main menu with the cursor on row [start]. */
-    private fun openMenu(g: GameRef, name: String, manual: Doc?, guides: List<Doc>, info: GameInfo?, start: Int = 0) {
+    private fun openMenu(
+        g: GameRef,
+        name: String,
+        manual: Doc?,
+        guides: List<Doc>,
+        info: GameInfo?,
+        start: Int = 0,
+        setupDone: Boolean = false,
+    ) {
         val guidesRow = if (guides.isNotEmpty()) "Guides" else prefs.esdeTree?.let { "Find Guides" }
+        // With [setupDone], a line under the rows says so, and points to the row that finds guides; any pick clears it.
+        menu.note = if (setupDone) "Setup is done." + guidesRow?.let { " Try $it: it finds walkthroughs and maps for this game." }.orEmpty() else null
         // ES-DE adds an entry with only a play count when it launches a game; that gives Game Info nothing to show.
         val infoRow = info?.takeIf { it != GameInfo(null, null, null, null, null, null) }?.let { "Game Info" }
         val items = listOfNotNull(
             "Resume", guidesRow, manual?.let { "Manual" }, infoRow, "Capture", "Quit Game",
         )
         menu.show(items, { i ->
+            menu.note = null
             // B in a screen opened from here comes back to its row.
             val back = { openMenu(g, name, manual, guides, info, i) }
             when (items[i]) {
@@ -1749,6 +1768,9 @@ class HelperService : Service() {
         if (latest != before && latest != null) {
             launch = latest
             game = resolve(latest)
+            // Settings say which game ES-DE launched since setup while the menu hasn't opened. The first read catches
+            // up on the log from before the service started, whose launch isn't one.
+            if (logCaughtUp && game != null && prefs.menuPending) prefs.pendingLaunch = latest.name
             if (latest.stamp != before?.stamp || latest.pkg != before.pkg) {
                 hotkeys = latest.pkg?.let { pkg -> runCatching { RetroArchHotkeys.read(pkg) }.onFailure { Log.w(TAG, "reading RetroArch's hotkeys failed", it) }.getOrNull() }
                 shaderOff = false
@@ -1771,6 +1793,7 @@ class HelperService : Service() {
                 runCatching { themeLook.warm(g.system, prefs.menuImage) }.onFailure { Log.w(TAG, "warming the look failed", it) }
             }
         }
+        logCaughtUp = true
     }
 
     /**

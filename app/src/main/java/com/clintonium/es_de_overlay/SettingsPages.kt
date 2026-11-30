@@ -310,8 +310,9 @@ fun SettingsActivity.ScreenOffPage() {
     }
 }
 
+/** Folders, permissions and the service; [runSetupAgain] walks the first-run steps again. */
 @Composable
-fun SettingsActivity.SetupPage() {
+fun SettingsActivity.SetupPage(runSetupAgain: () -> Unit) {
     val tick = refresh
     val esde = prefs.esdeTree
     val roms = prefs.romsTree
@@ -324,6 +325,14 @@ fun SettingsActivity.SetupPage() {
     val usage = usageAccess()
     val menuService = menuServiceEnabled()
     val battery = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
+
+    Setting(
+        "First-run setup",
+        if (prefs.setupDone) "Done" else "Not done",
+        "Run Setup Again",
+        "Walks every setup step from Welcome, the ones already done too.",
+        onClick = runSetupAgain,
+    )
 
     Section("Folders")
     Setting(

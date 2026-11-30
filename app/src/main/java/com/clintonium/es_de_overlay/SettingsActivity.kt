@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +60,7 @@ import com.clintonium.es_de_overlay.core.LookSource
 import com.clintonium.es_de_overlay.core.Overwrite
 import com.clintonium.es_de_overlay.core.RESERVED_KEYS
 import com.clintonium.es_de_overlay.core.mediaDirectory
+import com.clintonium.es_de_overlay.core.setupSteps
 import com.clintonium.es_de_overlay.core.switcherNeeds
 import com.clintonium.es_de_overlay.core.switcherSummary
 import rikka.shizuku.Shizuku
@@ -94,9 +96,22 @@ class SettingsActivity : ComponentActivity() {
         refresh++
     }
 
+    // Setup's own ask: refused there, it stays refused rather than opening App Info.
+    private val askQuietly = registerForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++ }
+
     // While set, the next controller button pressed becomes the menu button; [refused] says why the last one wasn't.
     var learning by mutableStateOf(false)
     var refused by mutableStateOf<String?>(null)
+
+    // Setup's Menu button step: it keeps listening, leaves the buttons that work the screen alone, and names the
+    // button it [heard].
+    var learnInSetup = false
+    var heard by mutableStateOf<String?>(null)
+    // The down time of the last key setup passed on to the screen.
+    private var passedOn = -1L
+
+    // Setup was left with Back while something isn't ready: settings show until the app is next left.
+    var setupLeft by mutableStateOf(false)
 
     val prefs by lazy { Prefs(this) }
     val pickEsde = treePicker { prefs.esdeTree = it }
@@ -133,6 +148,11 @@ class SettingsActivity : ComponentActivity() {
         refresh++
     }
 
+    override fun onStop() {
+        super.onStop()
+        setupLeft = false
+    }
+
     /**
      * While [learning], takes the controller's buttons: the first one the menu can use becomes the menu button. Here
      * rather than in Compose, which moves focus on the D-pad before anything else sees it.
@@ -141,13 +161,27 @@ class SettingsActivity : ComponentActivity() {
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (!learning || !event.isFromSource(InputDevice.SOURCE_GAMEPAD)) return super.dispatchKeyEvent(event)
+        // So is the Back that follows a B the screen didn't use, which goes back, as B does on every page. Android
+        // sends it with the B's down time and no fallback flag; a Back button press has its own.
+        if (learnInSetup && (event.keyCode in RESERVED_KEYS || event.downTime == passedOn)) {
+            passedOn = event.downTime
+            return super.dispatchKeyEvent(event)
+        }
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
-            if (event.keyCode in RESERVED_KEYS) {
-                refused = refusal(keyName(event.keyCode))
-            } else {
-                Prefs(this).menuKey = event.keyCode
-                learning = false
-                refresh++
+            when {
+                event.keyCode in RESERVED_KEYS -> refused = refusal(keyName(event.keyCode))
+                // Back or Menu is the default, which opens the menu on either.
+                learnInSetup && (event.keyCode == KeyEvent.KEYCODE_BACK || event.keyCode == KeyEvent.KEYCODE_MENU) -> {
+                    prefs.menuKey = 0
+                    heard = keyName(event.keyCode)
+                    refresh++
+                }
+                else -> {
+                    prefs.menuKey = event.keyCode
+                    heard = keyName(event.keyCode)
+                    learning = learnInSetup
+                    refresh++
+                }
             }
         }
         return true
@@ -155,7 +189,7 @@ class SettingsActivity : ComponentActivity() {
 
     /** While [learning], a D-pad that reports as a hat axis (the Nova's) is refused as one sending keys would be. */
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
-        if (!learning || !event.isFromSource(InputDevice.SOURCE_JOYSTICK)) return super.dispatchGenericMotionEvent(event)
+        if (!learning || learnInSetup || !event.isFromSource(InputDevice.SOURCE_JOYSTICK)) return super.dispatchGenericMotionEvent(event)
         if (event.getAxisValue(MotionEvent.AXIS_HAT_X) != 0f || event.getAxisValue(MotionEvent.AXIS_HAT_Y) != 0f) refused = refusal("The D-pad")
         return true
     }
@@ -194,6 +228,24 @@ class SettingsActivity : ComponentActivity() {
                 consent.launch(getSystemService(MediaProjectionManager::class.java).createScreenCaptureIntent())
             }
         }
+        // Setup shows while it has steps, and once shown stays until it's left; Run Setup Again shows every step.
+        var setupAgain by rememberSaveable { mutableStateOf(false) }
+        var setupShowing by rememberSaveable { mutableStateOf(false) }
+        val tick = refresh
+        val notReady = remember(tick) { setupNotReady() }
+        val steps = setupSteps(notReady, prefs.setupDone, started = setupShowing, again = setupAgain)
+        // Everything ready, as after an update over a working install: set up, without showing it.
+        if (steps.isEmpty() && !prefs.setupDone) SideEffect { prefs.setupDone = true }
+        if (!grantOnly && (setupShowing || !setupLeft && steps.isNotEmpty())) {
+            LaunchedEffect(Unit) { setupShowing = true }
+            Setup(steps, notReady) {
+                setupShowing = false
+                setupAgain = false
+                setupLeft = true
+                page = null
+            }
+            return
+        }
         val open = page
         if (open == null) {
             Home(last) { last = it; page = it }
@@ -214,7 +266,7 @@ class SettingsActivity : ComponentActivity() {
                         SettingsPage.QUITTING -> QuittingPage()
                         SettingsPage.SWITCHER -> SwitcherPage()
                         SettingsPage.SCREEN_OFF -> ScreenOffPage()
-                        SettingsPage.SETUP -> SetupPage()
+                        SettingsPage.SETUP -> SetupPage { setupAgain = true }
                     }
                 }
             }
@@ -272,6 +324,18 @@ class SettingsActivity : ComponentActivity() {
                 ) {
                     Column(Modifier.weight(1f)) {
                         when {
+                            // Until the menu first opens after setup, what the service has seen since.
+                            HelperService.running && prefs.menuPending -> {
+                                Text("Running, but the menu hasn't opened yet")
+                                Text(
+                                    prefs.pendingLaunch?.let {
+                                        "ES-DE launched $it and the menu button wasn't seen. Choose another under Menu, " +
+                                            "or tap Open Menu in the notification."
+                                    } ?: "Start a game from ES-DE and press $menuButton.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                             HelperService.running -> {
                                 Text("Running")
                                 Text(
@@ -351,6 +415,8 @@ class SettingsActivity : ComponentActivity() {
         asked = permission
         askPermission.launch(permission)
     }
+
+    fun askOnce(permission: String) = askQuietly.launch(permission)
 
     private fun treePicker(save: (Uri) -> Unit) =
         registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -459,9 +525,7 @@ class SettingsActivity : ComponentActivity() {
      * game media from its MediaDirectory when that's set, where captures and guides saved here don't show.
      */
     fun esdeWarning(esde: Uri): String? {
-        if (runCatching { contentResolver.openInputStream(treeChild(esde, "logs/es_log.txt"))!!.close() }.isFailure) {
-            return "No ES-DE log here; set the ES-DE folder"
-        }
+        if (!hasEsdeLog(esde)) return "No ES-DE log here; set the ES-DE folder"
         val media = runCatching {
             contentResolver.openInputStream(treeChild(esde, "settings/es_settings.xml"))!!.use(::mediaDirectory)
         }.getOrDefault("")
@@ -473,11 +537,17 @@ class SettingsActivity : ComponentActivity() {
         contentResolver.openInputStream(treeChild(esde, "settings/es_settings.xml"))!!.use { it.reader().readText() }
     }.getOrNull()
 
+    fun hasEsdeLog(esde: Uri) = runCatching { contentResolver.openInputStream(treeChild(esde, "logs/es_log.txt"))!!.close() }.isSuccess
+
+    private fun names(tree: Uri, path: String) = runCatching { children(this, tree, DocumentsContract.getTreeDocumentId(tree) + path).keys }
+        .getOrDefault(emptySet())
+
+    /** The systems ES-DE has gamelists for, by their folder names. */
+    fun gamelistSystems(esde: Uri) = names(esde, "/gamelists")
+
     // Skipped while the ES-DE folder has no gamelists, which its own warning already covers.
     fun romsWarning(esde: Uri, roms: Uri): String? {
-        fun names(tree: Uri, path: String) = runCatching { children(this, tree, DocumentsContract.getTreeDocumentId(tree) + path).keys }
-            .getOrDefault(emptySet())
-        val systems = names(esde, "/gamelists")
+        val systems = gamelistSystems(esde)
         return if (systems.isNotEmpty() && (systems intersect names(roms, "")).isEmpty()) "No ES-DE system folders here" else null
     }
 
