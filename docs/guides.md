@@ -7,7 +7,7 @@
 
 - Press **X** on a guide to delete it. You're asked to confirm, with **Keep** selected: **Keep** or **B** leaves it, and **Delete "*guide name*"** removes it.
 - Guides and manuals reopen where you left off, including the zoom and text size, even after a restart.
-- The menu button opens straight into the guide, map or manual you last opened for the game, at your place, however you left it, Quit Game included. **B** goes back to the Guides list with that guide selected (or the main menu, for the manual), and **B** again to the main menu. A game you haven't opened one for, or whose last one you deleted, gets the main menu. If the last one no longer opens, you see why once, and after that the main menu. Turn off **Open the menu at the last guide** under **Guides** in settings to always get the main menu.
+- The menu button opens straight into the guide, map or manual you last opened for the game, at your place, however you left it, Quit Game included. **B** goes back to the Guides list with that guide selected (or the main menu, for the manual), and **B** again to the main menu. A game you haven't opened one for, or whose last one you deleted, gets the main menu. If the last one no longer opens, you see why once, and after that the main menu. Turn off **Open the menu at the last guide** on the **Guides** page of settings to always get the main menu.
 
 ![The Guides list](images/guides.png)
 
@@ -128,7 +128,7 @@ Saved guides leave out site scripts, ads and comments, and end with the source p
 
 ## Manage Guides
 
-In settings, **Saved guides → Manage Guides** lists every saved guide by game, with the total at the top. Each game shows its ES-DE name, system, guide count, size and when you last played it.
+On the **Guides** page of settings, **Saved guides → Manage Guides** lists every saved guide by game, with the total at the top. Each game shows its ES-DE name, system, guide count, size and when you last played it.
 
 - Search finds a game by name; **✕** clears the search.
 - **Size** (largest first), **Last Played** (oldest first, never-played before that) and **Name** sort the list.

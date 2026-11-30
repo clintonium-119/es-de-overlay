@@ -54,7 +54,7 @@ The app was developed and tested on a Retroid Pocket Nova.
 
 ## Set up
 
-Open ES-DE Overlay, pick your ES-DE and ROMs folders, grant the permissions its checklist names, and tap **Start Service**. Then press Back or Menu in a game. After a restart, the app starts again by itself. The [setup guide](https://clintonium-119.github.io/es-de-overlay/setup.html) walks you through it, says what each permission is for, and covers the optional settings, including [Shizuku](https://clintonium-119.github.io/es-de-overlay/shizuku.html) for quitting games directly.
+Open ES-DE Overlay. Its first run walks you through picking your ES-DE and ROMs folders, three permissions and the menu button, then starts the service. Then press Back or Menu in a game. After a restart, the app starts again by itself. The [setup guide](https://clintonium-119.github.io/es-de-overlay/setup.html) walks you through it, says what each permission is for, and covers the optional settings, including [Shizuku](https://clintonium-119.github.io/es-de-overlay/shizuku.html) for quitting games directly.
 
 ## Build from source
 

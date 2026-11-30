@@ -275,6 +275,14 @@ fun switcherNeeds(settingsXml: String): List<SwitcherNeed> = SwitcherNeed.entrie
     if (it == SwitcherNeed.LAST_PLAYED) value?.split(',')?.contains("recent") == true else value == "true"
 }
 
+/** The switcher's state in a few words: whether it's [on], and how many things it still needs while it is. */
+fun switcherSummary(on: Boolean, missing: Int) = when {
+    !on -> "Off"
+    missing == 0 -> "On"
+    missing == 1 -> "On · needs 1 thing"
+    else -> "On · needs $missing things"
+}
+
 /**
  * Keys for steering ES-DE, as Android key codes from ES-DE's keyboard map: one game on and back in a game list, one
  * system on and back from a game list (null where Quick System Select gives none), and one system on and back in

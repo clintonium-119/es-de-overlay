@@ -31,11 +31,11 @@ Shizuku is optional, except for the [game switcher](use.md#game-switcher), which
    - **From a computer**: with USB debugging on and the device plugged in, run `adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh`.
    - On a rooted device, start it directly.
 3. Shizuku-Next only: turn on *Start on boot*, and *Watchdog* to have it restart itself. If you started it through wireless debugging, it needs Wi-Fi at boot; see below for starting it without.
-4. In ES-DE Overlay, look under **Quitting games**.
+4. In ES-DE Overlay, open the **Setup** page.
    - The **Shizuku** row says *Not installed*, *Not running* (**Open Shizuku** opens it), *Not allowed* or *Ready*.
    - Tap **Allow**, and allow ES-DE Overlay in Shizuku's dialog. The row changes to *Ready*.
-   - Then turn on **Quit games left with Home** if you want it. You can't turn it on until Shizuku is *Ready*.
-   - The **Game Switcher** section's first line, **Shizuku, to send ES-DE its button presses**, is ticked once Shizuku is *Ready*.
+   - Then turn on **Quit games left with Home**, on the **Quitting Games** page, if you want it. You can't turn it on until Shizuku is *Ready*.
+   - The **Game Switcher** page's first line, **Shizuku, to send ES-DE its button presses**, is ticked once Shizuku is *Ready*.
 
 ## Advanced: start Shizuku-Next without Wi-Fi
 

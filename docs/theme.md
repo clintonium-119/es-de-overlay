@@ -35,9 +35,9 @@ Six themes, each with ES-DE's own gamelist on the left and the app's menu on the
 
 If ES-DE itself can't be read, the app uses a default look in Linear's dark colours with the system font.
 
-## The Look settings
+## The theme settings
 
-In ES-DE Overlay's settings, under **Look**:
+In ES-DE Overlay's settings, on the **Menu** page:
 
 - **Theme** names the theme and colour scheme the app follows. If it has fallen back to the default look, it says so and why, and it starts with `overlay-theme.xml over` when an `overlay-theme.xml` is applied.
 - **Text size** scales the theme's text in the menu and guides, from 90 % to 200 %. It's useful when a theme's text is too small to read comfortably in the menu. The menu takes it from the next game you start.

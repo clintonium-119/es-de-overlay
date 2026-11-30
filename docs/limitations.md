@@ -10,7 +10,7 @@ Everything here was found on a Retroid Pocket Nova with Android 13, the only dev
 ## Controller and menu
 
 - **Button presses reach the game about 1 ms later on the Nova.** Android lets an app catch one controller button only by seeing every button before the game does, holding each one until the app answers. The D-pad and sticks aren't held.
-- **Games don't get the menu button while the app is running.** That's Back and Menu unless you choose another under **Controls**. The app takes it during any game ES-DE launched, so if your emulator uses Back for its own menu, choose another menu button, or use another way in: Eden's menu still opens with a swipe from the left edge, and Android's back swipe isn't affected. In about the first second of a game, before the app has read the launch from ES-DE's log, the button still reaches the game.
+- **Games don't get the menu button while the app is running.** That's Back and Menu unless you choose another on the **Menu** page of settings. The app takes it during any game ES-DE launched, so if your emulator uses Back for its own menu, choose another menu button, or use another way in: Eden's menu still opens with a swipe from the left edge, and Android's back swipe isn't affected. In about the first second of a game, before the app has read the launch from ES-DE's log, the button still reaches the game.
 - **Only single buttons can be the menu button**, not combinations or long presses. A trigger that reports as an axis can't be chosen, and some devices keep buttons such as Home or Guide for themselves. It has been tried with the Nova's own controls and a GuliKit Controller XW.
 - **Home closes the menu at once only on the Nova.** Its Home button sends a key the app can see. On other devices the menu closes within a second of the game leaving the screen.
 - **RetroArch pauses while the menu or viewer is open.** Other emulators and Android games weren't checked and may keep running.
@@ -47,7 +47,7 @@ The app presses RetroArch's *Quit* and *Shaders (Toggle)* hotkeys as your contro
 ## Game Switcher
 
 - **It opens only with ES-DE in front**, not during a game. Quit a game the switcher launched and it opens again by itself.
-- **It needs Shizuku and four ES-DE settings**, listed in its section of settings. Three of them (*Enable Custom Event Scripts*, *Browsing Custom Events* and *Debug Mode*) make ES-DE's log grow faster, as it then logs every game and system you move to.
+- **It needs Shizuku and four ES-DE settings**, listed on its page of settings. Three of them (*Enable Custom Event Scripts*, *Browsing Custom Events* and *Debug Mode*) make ES-DE's log grow faster, as it then logs every game and system you move to.
 - **Turn off one of its ES-DE settings and the switcher may open once more.** The app notices *Browsing Custom Events* or *Last Played* going off as ES-DE's menu closes. With *Enable Custom Event Scripts* or *Debug Mode* turned off, it notices only when ES-DE next comes to the front, and a pick before that fails with `Couldn't reach <game> in ES-DE`.
 - **A D-pad press while a pick is being launched can send ES-DE off course.** The app sends ES-DE key presses and waits for each to show in its log. If it loses its place, it stops with `Couldn't reach <game> in ES-DE` and launches nothing. Pick the game again.
 - **It was checked on three kinds of theme:** a text list (MinUI Menu (Overlay)), carousels (TechDweeb's horizontal one and Analogue OS Menu's vertical one) and a grid (Analogue OS Menu). Other themes with those layouts should work the same; none was tried.
@@ -71,7 +71,7 @@ The app presses RetroArch's *Quit* and *Shaders (Toggle)* hotkeys as your contro
 - **Android asks for permission before the first capture after every restart** of the service or the device, and after you reinstall the app. That first pick of Capture only gets the permission; pick it again to capture. The menu, guides and Quit Game work without it.
 - **A replaced image or clip can't be recovered.** With **Replace**, the old file is deleted once the new one is complete. Choose **Ask** or **Skip** under **If the media file already exists** to keep scraped media.
 - **A system screenshot is never asked about.** Under **Ask**, it keeps the existing image, because there's no menu open to ask in.
-- **Captures and guides ignore a custom media folder.** They go to `<ES-DE>/downloaded_media`, even when ES-DE keeps its media in another directory. The ES-DE folder row in settings warns you when it does.
+- **Captures and guides ignore a custom media folder.** They go to `<ES-DE>/downloaded_media`, even when ES-DE keeps its media in another directory. The **ES-DE data folder** row on the **Setup** page of settings warns you when it does.
 
 ## Guides
 

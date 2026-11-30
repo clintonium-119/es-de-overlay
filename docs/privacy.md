@@ -16,7 +16,7 @@ You grant each of these yourself, in Android's settings or permission dialogs, a
 - **The ES-DE and ROMs folders you pick.** It reads ES-DE's settings, log, gamelists and themes, and saves screenshots, clips and guides into `downloaded_media`.
 - **System screenshots** (Power + Volume down, or the Screenshot tile in quick settings), to save them under the game in front, only if you turn on **Use system screenshots as game images** and grant **Read screenshots**. Both are off until you turn them on.
 - **Which app is in front** (Usage access), to tell a game ES-DE launched from anything else.
-- **One controller button**, through an accessibility service: Back or Menu, or the one you choose under **Controls**.
+- **One controller button**, through an accessibility service: Back or Menu, or the one you choose on the **Menu** page of settings.
   - Android shows the service every button press. It intercepts the menu button only during a game ES-DE launched, a capture or the open menu, and passes every other button on to the app in front.
   - With **Keep a picture of where you left a game** on, it also intercepts RetroArch's *Quit* hotkey, during a RetroArch game ES-DE launched that saves its auto state as it closes, to keep a picture before pressing the hotkey itself.
   - The same service turns the screen off when ES-DE's screensaver has run for the time you set.

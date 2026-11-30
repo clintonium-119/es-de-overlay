@@ -5,7 +5,7 @@
 
 ## The menu
 
-Launch a game from ES-DE and press **Back** or **Menu** on your controller: the Android Back button beside Home on Retroid and AYN handhelds, or Menu on controllers that have one. You can choose another button under **Controls** in settings, or pull down the notification shade, expand ES-DE Overlay's notification and tap **Open Menu**. The menu opens over the game in your ES-DE theme's look (see [Theme](theme.md)). You'll see the game's name, its picture from ES-DE, and these rows:
+Launch a game from ES-DE and press **Back** or **Menu** on your controller: the Android Back button beside Home on Retroid and AYN handhelds, or Menu on controllers that have one. You can choose another button on the **Menu** page of settings, or pull down the notification shade, expand ES-DE Overlay's notification and tap **Open Menu**. The menu opens over the game in your ES-DE theme's look (see [Theme](theme.md)). You'll see the game's name, its picture from ES-DE, and these rows:
 
 - **Resume** closes the menu and takes you back to the game.
 - **Guides** lists the game's guides (see [Guides](guides.md)), with **Find Guides** last. A game with no guides shows **Find Guides** here instead.
@@ -25,7 +25,7 @@ Launch a game from ES-DE and press **Back** or **Menu** on your controller: the 
 
 A few details:
 
-- The picture is the game's ES-DE image of the type picked under **Menu image** in settings, which follows **Screenshot media type** unless you change it (PNG or JPG), with pixel art kept sharp. Screenshots and title screens fill the box; other images, such as covers, are scaled to fit. A game without one shows an outlined box reading `No screenshot`. The menu doesn't play the game's video.
+- The picture is the game's ES-DE image of the type picked in **Menu image**, on the **Menu** page of settings, which follows **Screenshot media type** unless you change it (PNG or JPG), with pixel art kept sharp. Screenshots and title screens fill the box; other images, such as covers, are scaled to fit. A game without one shows an outlined box reading `No screenshot`. The menu doesn't play the game's video.
 - A row too long for the list scrolls sideways a second after you select it, as in ES-DE's gamelist.
 
 ## Capture
@@ -49,13 +49,13 @@ A toast and a notification name the saved files, for example `Saved: snes/screen
 
 ES-DE shows new media when you go back to the gamelist, so you don't need to reload it.
 
-When the game already has that image or clip, **If the media file already exists** in settings decides what happens:
+When the game already has that image or clip, **If the media file already exists**, on the **Capture** page of settings, decides what happens:
 
 - **Replace** (the default) puts the new capture in its place. The new file is written beside the old one and swapped in only once it's complete, so a capture that fails leaves the old file as it was.
 - **Ask** opens the menu again once the capture is done, with **Keep Existing** selected and **Replace Screenshot** or **Replace Video** below it. **B**, the menu button or leaving the game keeps the existing file.
 - **Skip** keeps the existing file and drops the new capture.
 
-Turn on **Use system screenshots as game images**, under **Capture** in settings, and the system screenshots you take during a game are saved the same way: Power + Volume down, or the Screenshot tile in quick settings. (On the Nova it was tested on, Power + Volume down doesn't take one; the tile does.) It's off by default and needs the **Read screenshots** permission. Android keeps its own copy in Screenshots either way. Under **Ask**, a system screenshot keeps the existing file, because there's no menu open to ask in.
+Turn on **Use system screenshots as game images**, on the **Capture** page of settings, and the system screenshots you take during a game are saved the same way: Power + Volume down, or the Screenshot tile in quick settings. (On the Nova it was tested on, Power + Volume down doesn't take one; the tile does.) It's off by default and needs the **Read screenshots** permission. Android keeps its own copy in Screenshots either way. Under **Ask**, a system screenshot keeps the existing file, because there's no menu open to ask in.
 
 ![The Capture menu](images/capture.png)
 
@@ -88,7 +88,7 @@ The menu's **Guides** row lists the guides you've saved for the game, and **Find
 
 **Quit Game** (the last row) ends the game's app, then takes you to ES-DE: it presses Home when ES-DE is your Home app, and otherwise brings ES-DE back to the front.
 
-- To have it ask first, turn on **Confirm before quitting** under **Quitting games** in settings. The question opens on **Keep Playing**: **A** there, or **B**, takes you back to the menu, and **Quit "*game name*"** ends the game.
+- To have it ask first, turn on **Confirm before quitting** on the **Quitting Games** page of settings. The question opens on **Keep Playing**: **A** there, or **B**, takes you back to the menu, and **Quit "*game name*"** ends the game.
 - With [Shizuku](shizuku.md), nothing else shows. Without it, the game's App Info page shows for a moment.
 - It works for any game ES-DE launched, emulator or Android game.
 
@@ -104,7 +104,7 @@ With [Shizuku](shizuku.md) and RetroArch's *Quit* hotkey on a controller button 
 
 ## Game Switcher
 
-Turn on **Switch games from ES-DE**, under **Game Switcher** in settings, and the menu button in ES-DE lists the games you played last, newest first. It's off by default, and it needs [Shizuku](shizuku.md) and four ES-DE settings: [Set up](setup.md#game-switcher) lists them. Until every line of its checklist is ticked, ES-DE keeps its button.
+Turn on **Switch games from ES-DE**, on the **Game Switcher** page of settings, and the menu button in ES-DE lists the games you played last, newest first. It's off by default, and it needs [Shizuku](shizuku.md) and four ES-DE settings: [Set up](setup.md#game-switcher) lists them. Until every line of its checklist is ticked, ES-DE keeps its button.
 
 - **Left** and **Right** move between games, **A** picks one and **B** closes the switcher.
 - Pick a game and ES-DE starts it. The game's picture stays on screen while the app sends ES-DE the key presses that move its own lists to that game and launch it, so the launch is ES-DE's own. Leave the D-pad alone until the game starts.

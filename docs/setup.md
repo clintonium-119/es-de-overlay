@@ -7,53 +7,57 @@
 
 Download `es-de-overlay-<version>.apk` from the [latest release](https://github.com/clintonium-119/es-de-overlay/releases/latest) and open it on the device. Android asks once to allow installs from the app that opened it, such as your browser or file manager. Or add `https://github.com/clintonium-119/es-de-overlay` to [Obtainium](https://github.com/ImranR98/Obtainium), which installs the app and its updates for you.
 
-## Get the menu working
+## The first run
 
-Open **ES-DE Overlay** (ES-DE also lists it under Android Apps). The checklist at the top shows what the menu still needs: **Folders**, **Display over other apps**, **Usage access** and **Controller button (accessibility service)**. Tap a line marked ✗ to go where it's fixed; it shows ✓ once it's ready.
+Open **ES-DE Overlay** (ES-DE also lists it under Android Apps). The first time, it walks you through setup: two folders, three permissions and the menu button, one screen each. A step that's already done is skipped, so an update over a working install shows none. Each screen has **Back** and says where you are (*Step 2 of 7*).
 
-![The checklist and the Service section at the top of the settings screen](images/settings.png)
+![Setup's Welcome screen: what the menu opens during a game and what setup takes, with Set Up](images/setup.png)
 
-Then:
+1. **Welcome** says what the menu opens during a game. Tap **Set Up**.
+2. **ES-DE folder**, the folder that holds ES-DE's `gamelists`, `logs` and `downloaded_media`. Tap **Choose ES-DE Folder**. Android's folder picker opens at the ES-DE folder the app found, when it found one; tap *Use this folder*, then *Allow*. The step then shows the folder, *This is ES-DE*, how many systems have gamelists and the theme in use. Tap **Next**.
+   - If it says *No ES-DE log here; set the ES-DE folder*, you picked the wrong one: tap **Choose Another** and pick the folder that contains `logs/es_log.txt`.
+   - If it says *ES-DE shows media from …*, ES-DE keeps game media in another folder. Captures and guides still go to `downloaded_media` in the folder you picked, so ES-DE won't show them.
+3. **ROMs folder**, the folder that holds your system folders (`snes`, `gbc`…). When it can tell, the step names where ES-DE's games look to be, and the picker opens there. Tap *Use this folder*, then *Allow*, and setup moves on. Android won't let an app have a whole SD card, which is why this is a second pick. If it says *No ES-DE system folders here*, none of the folders in it matches a system ES-DE has a gamelist for: tap **Choose ROMs Folder** and pick again.
+4. **Display over other apps**, for the menu, the guide viewer and the browser. Tap **Allow**, turn on *ES-DE Overlay* on Android's screen and come back: the step ticks itself and moves on.
+5. **Usage access**, so the menu opens only over a game ES-DE launched. Tap **Allow** and do the same.
+6. **Controller button**, the accessibility service that sees your menu button. Tap **Turn On**, turn on *ES-DE Overlay* in Android's accessibility settings, and answer Android's question about full control. [Setup](#setup) says what the service does.
+   - Android 13 can refuse to turn on an accessibility service for an app installed from a browser or file manager, with a *Restricted setting* message. If you come back with the service still off, the step says so: tap **Open App Info**, tap the menu at the top right, tap **Allow restricted settings**, then turn the service on again. See [Google's help page](https://support.google.com/android/answer/12623953). On the Nova it was tested on, installed from a file manager, the service turned on without that message.
+7. **Menu button**: press the controller button that should open the menu. It's Back or Menu until you press another, and the step names the one it heard. The D-pad and **A** still work the screen and **B** goes back, so those, **X**, **Y**, the shoulder buttons and Home can't be chosen. Tap **Next**.
+8. **Try it**: setup is done and the service is running. Android asks once for Notifications, which the service's notification with **Open Menu** needs. Tap **Open ES-DE**, start any game and press your menu button. The menu opens over the game, and its first open says *Setup is done.* and points you to **Guides** (or **Find Guides**), which finds walkthroughs and maps for the game. [Use](use.md) goes through the menu.
 
-1. Pick your folders, under **Folders**.
-   - **ES-DE data folder → Set Folder**: the ES-DE folder that holds `downloaded_media`, `gamelists` and `logs`. Open the SD card or internal storage, choose `ES-DE`, then *Use this folder* and *Allow*. If the row says *No ES-DE log here; set the ES-DE folder*, you picked the wrong folder: the right one contains `logs/es_log.txt`.
-   - **ROMs folder → Set Folder**: the folder that holds your system folders (`snes`, `gbc`…). Android won't let an app have a whole SD card, which is why you pick the two folders separately. If the row says *No ES-DE system folders here*, none of the folders in it matches a system ES-DE has a gamelist for.
-   - If the ES-DE folder row says *ES-DE shows media from …*, ES-DE is set to keep game media in another folder. Captures and guides still go to `downloaded_media` in the folder you picked, so ES-DE won't show them.
-2. Grant the permissions, under **Permissions** at the bottom, where they're grouped as **Required**, **Recommended** and **Optional**. Tap **Enable** on each row you want, using the table below to choose. A row says *Enabled* once it's on. If Android has stopped showing a permission's prompt (after you deny it twice), **Enable** opens the app's App Info page instead, where you can grant it by hand.
+From then on the app opens on its settings. If you leave setup with **Back** before it's done, it shows again the next time you open the app. If something it set up is turned off later, such as a permission, the app shows that one step again. **Run Setup Again**, on the [Setup](#setup) page, walks every step from Welcome.
 
-   | Row in settings | Needed for | Kind |
-   | --- | --- | --- |
-   | Display over other apps | The menu, viewer, browser and game switcher windows | Required |
-   | Usage access | Knowing which app is in front | Required |
-   | Controller button (accessibility service) | Opening the menu and the game switcher from the controller; also turning the screen off when idle, and Quit Game | Required |
-   | Notifications | The service's notification with **Open Menu**, and capture results | Recommended |
-   | Ignore battery optimization | Keeping the service alive in the background; Android can still end it when memory runs short | Recommended |
-   | Game sound in clips | The game's sound in video clips, from its app only; the microphone is never recorded | Optional |
-   | Read screenshots | Only **Use system screenshots as game images**, under [Capture](#capture) | Optional |
+Android asks for permission to capture the screen the first time you pick Capture, not during setup. See [Capture](use.md#capture).
 
-   **Controller button (accessibility service) → Enable** opens Android's accessibility settings, where you turn on *ES-DE Overlay*.
-   - This is an accessibility service. Android shows it every controller button press. It passes them all through except the menu button (Back or Menu, unless you choose another under [Controls](#controls)), and takes that only during a game ES-DE launched, a capture or the open menu.
-   - Quit Game uses it to show ES-DE afterwards. Without Shizuku, it also presses Force stop on the game's App Info page in Settings.
-   - It hears which app's window comes to the front, so the game switcher can open again as soon as ES-DE is back after a game.
-   - Android 13 can refuse to turn on an accessibility service for an app installed from a browser or file manager, with a *Restricted setting* message. On the Nova it was tested on, it didn't: installed from a file manager, the service turned on after Android's usual question about full control. If you do see the message, open App Info for ES-DE Overlay, tap the menu at the top right, tap **Allow restricted settings**, then turn the service on. See [Google's help page](https://support.google.com/android/answer/12623953).
-3. Under **Service**, tap **Start Service**. It stays greyed out, naming what's missing, until the checklist is all ✓. Once it's running, the button says **Stop Service**. **Start after boot** is on, so the service starts again by itself after a restart.
-4. Try it: launch a game from ES-DE and press Back or Menu on the controller. The menu opens over the game, and [Use](use.md) goes through it. If your controller has neither button, choose another under [Controls](#controls), or pull down the notification shade, expand ES-DE Overlay's notification and tap **Open Menu**.
+## Settings
 
-Android asks for permission to capture the screen the first time you pick Capture, not here. See [Capture](use.md#capture).
+The settings open on a home page: the overlay's status at the top, then a row per page, each showing how it's set. Tap a row to open its page; the arrow at the top left, or Back, returns.
 
-## Optional settings
+![Settings home: the overlay running, then a row for each page with how it's set](images/settings.png)
 
-Each of these is a section of the settings screen, in the order they appear.
+The status at the top says one of:
 
-### Start after boot and the quick settings tile
+- **Running**, with the button the menu opens on, and **Stop Service**.
+- **Running, but the menu hasn't opened yet**, from the end of setup until the menu first opens. It says whether ES-DE has launched a game since, and if it has, that the menu button wasn't seen.
+- **Not ready**, naming the first thing the menu still needs, with **Set Folder** or **Enable** to go where it's fixed.
+- **Stopped**, with **Start Service**.
 
-Under **Service**:
+The **Guides** row shows once the ES-DE folder is set.
 
-- **Start after boot** (on by default) starts the service when the device starts, once both folders are set, so the menu works without opening the app. If Android refuses the start, you get a *Tap to start ES-DE Overlay* notification instead, which starts it in one tap. Capture still asks for permission the first time.
-- **Quick settings tile → Add** puts an *ES-DE Overlay* on/off tile in the swipe-down shade, and the row says *Added* afterwards. Turning the tile on starts the service; turning it off stops it.
-- **Stop Service** ends the menu and captures. Turning the screen off when ES-DE is idle keeps working, because the accessibility service does it; turn that off under [Screen](#screen-off-when-idle).
+### Guides
 
-### Controls
+- **Open the menu at the last guide** (on by default) has the menu button open straight into the guide, map or manual you last opened for the game. See [Guides](guides.md).
+- **Saved guides → Manage Guides** lists the guides you've saved, by game, and deletes the ones you no longer need. See [Manage Guides](guides.md#manage-guides).
+
+### Capture
+
+- **Screenshot media type** lists ES-DE's image types (default Screenshots). Pick the one your theme shows in the gamelist, so captures show there. The menu's picture is set separately, on the [Menu](#menu) page.
+- **Clip length** runs from 5 to 60 s in 5 s steps (default 15 s).
+- **Game sound in clips → Enable** records the game's sound in video clips, from its app only. Android calls it audio recording; the microphone is never recorded.
+- **Use system screenshots as game images** (off by default) saves a system screenshot you take during a game (Power + Volume down, or the Screenshot tile in quick settings) as that game's image, as a capture would. Turning it on asks Android for **Read screenshots**, and it stays off if you refuse. Leave it off if you take screenshots for other reasons, such as sharing them.
+- **If the media file already exists**: **Replace** (the default) puts the new capture in its place, **Ask** asks in the menu whether to replace it, and **Skip** keeps it and drops the new capture. [Capture](use.md#capture) has the details.
+
+### Menu
 
 - **Menu button** is Back or Menu until you choose another. Tap **Change**, then press the controller button you want; the row names it. **Reset** goes back to Back or Menu.
   - The D-pad, **A**, **B**, **X**, **Y**, the shoulder buttons and Home can't be chosen, because the menu, the viewer or Android use them. The row says so if you press one.
@@ -61,39 +65,22 @@ Under **Service**:
   - The setting is a button, not one controller's: the same button on any connected controller opens the menu.
   - Games don't get the chosen button while the app is running.
 - **Open Menu** in the service's notification opens the menu over the game from the swipe-down shade, with any controller or none. The notification sits under *Silent*, collapsed, so expand it to see the button. It needs the Notifications permission.
+- The **Theme** row shows which ES-DE theme the app follows. See [Theme](theme.md).
+- **Text size** scales the theme's text in the menu and guides. The menu takes it from the next game you start.
+- **Menu image** picks which of the game's ES-DE images the menu shows. **Same as captures** (the default) follows **Screenshot media type**. Screenshots and title screens fill the picture box, as in ES-DE's gamelist; covers and the other images are scaled to fit it.
 
-### Capture
+### Quitting Games
 
-- **Screenshot media type** lists ES-DE's image types (default Screenshots). Pick the one your theme shows in the gamelist, so captures show there. The menu's picture is set separately, under **Look**.
-- **Clip length** runs from 5 to 60 s in 5 s steps (default 15 s).
-- **Use system screenshots as game images** (off by default) saves a system screenshot you take during a game (Power + Volume down, or the Screenshot tile in quick settings) as that game's image, as a capture would. It needs the **Read screenshots** permission. Leave it off if you take screenshots for other reasons, such as sharing them.
-- **If the media file already exists**: **Replace** (the default) puts the new capture in its place, **Ask** asks in the menu whether to replace it, and **Skip** keeps it and drops the new capture. [Capture](use.md#capture) has the details.
+- **Confirm before quitting** (off by default) makes Quit Game ask first, with **Keep Playing** selected.
+- **Quit games left with Home** ends the game when you leave it with Home, as Quit Game does. It needs [Shizuku](shizuku.md); until Shizuku is ready, the page says so, and tapping that line opens it.
 
-### Screen off when idle
-
-ES-DE keeps the screen on while it's in front, even behind its screensaver, so a handheld left in ES-DE stays lit until the battery runs out. Under **Screen**, **Turn the screen off when ES-DE is idle** locks the screen like the power button once ES-DE's screensaver has run for **After the screensaver has run for** (At once, or 1 to 30 min; default 9).
-
-- It's on by default when ES-DE is your Home app.
-- ES-DE has to report its screensaver: in ES-DE's *Other Settings*, turn on *Custom Event Scripts* and *Debug Mode*. The row tells you while they're off.
-- The accessibility service behind **Controller button** does the locking, so it keeps working with the service stopped. It also needs **Usage access**.
-
-### Look and quitting games
-
-- Under **Look**, the Theme row shows which ES-DE theme the app follows. **Text size** scales the theme's text in the menu and guides. The menu takes it from the next game you start. See [Theme](theme.md).
-- Also under **Look**, **Menu image** picks which of the game's ES-DE images the menu shows. **Same as captures** (the default) follows **Screenshot media type**. Screenshots and title screens fill the picture box, as in ES-DE's gamelist; covers and the other images are scaled to fit it.
-- Under **Quitting games**, **Confirm before quitting** (off by default) makes Quit Game ask first, with **Keep Playing** selected.
-- Also under **Quitting games**, set up [Shizuku](shizuku.md), then tap **Allow** on the **Shizuku** row. With Shizuku, Quit Game ends a game without showing its App Info page, and you can turn on **Quit games left with Home**. Over a RetroArch game, both then close RetroArch through its own *Quit* hotkey when that's set up: see [RetroArch hotkeys](#retroarch-hotkeys).
-
-### Guides
-
-- Under **Guides**, once the ES-DE folder is set, **Open the menu at the last guide** (on by default) has the menu button open straight into the guide, map or manual you last opened for the game. See [Guides](guides.md).
-- Also under **Guides**, **Saved guides → Manage Guides** lists the guides you've saved, by game, and deletes the ones you no longer need. See [Manage Guides](guides.md#manage-guides).
+With Shizuku, Quit Game also ends a game without showing its App Info page. Over a RetroArch game, both close RetroArch through its own *Quit* hotkey when that's set up: see [RetroArch hotkeys](#retroarch-hotkeys).
 
 ### Game Switcher
 
-The [game switcher](use.md#game-switcher) lists the games you played last when you press the menu button in ES-DE, and has ES-DE start the one you pick. Under **Game Switcher**, turn on **Switch games from ES-DE** (off by default). It opens once every line below the switch is ticked, and ES-DE keeps its button until then. Tap a line marked ✗ to see how to fix it:
+The [game switcher](use.md#game-switcher) lists the games you played last when you press the menu button in ES-DE, and has ES-DE start the one you pick. On this page, turn on **Switch games from ES-DE** (off by default). It opens once every line below the switch is ticked, and ES-DE keeps its button until then. The home page's row says *On · needs 1 thing* while one isn't. A line marked ✗ says how to fix it:
 
-| Line in settings | Where to turn it on |
+| Line on the page | Where to turn it on |
 | --- | --- |
 | Shizuku, to send ES-DE its button presses | Set up [Shizuku](shizuku.md); tapping the line opens it |
 | Enable Custom Event Scripts, so ES-DE reports what it does | In ES-DE, under *Other Settings* |
@@ -101,11 +88,11 @@ The [game switcher](use.md#game-switcher) lists the games you played last when y
 | Debug Mode, so those reports reach its log | In ES-DE, under *Other Settings* |
 | Last Played, the list the switcher shows | In ES-DE, tick *Last Played* in *Automatic Game Collections* under *Game Collection Settings* |
 
-![The Game Switcher section of settings, its switch on and every line of its checklist ticked](images/settings-switcher.png)
+![The Game Switcher page, its switch on and every line of its checklist ticked](images/settings-switcher.png)
 
 If the lines read **ES-DE's settings** with *They can't be read*, set the ES-DE folder first. The three *Other Settings* switches make ES-DE's log grow faster; see [Known limitations](limitations.md#game-switcher).
 
-The rest of the section:
+The rest of the page:
 
 - **How the switcher shows the games**: **Strip of Recent Games** (the default) or **One Game a Screen**.
 - **Games the switcher shows, newest first**: 5 to 50 in steps of 5 (default 10).
@@ -114,7 +101,47 @@ The rest of the section:
 
 A tip for RetroArch: turn on *Save State Thumbnails* in RetroArch, under *Settings > Saving*, and the switcher shows where each RetroArch game was left, from the picture RetroArch saves beside each state. [The pictures](use.md#the-pictures) says which picture shows when.
 
-### RetroArch hotkeys
+### Screen Off When Idle
+
+ES-DE keeps the screen on while it's in front, even behind its screensaver, so a handheld left in ES-DE stays lit until the battery runs out. **Turn the screen off when ES-DE is idle** locks the screen like the power button once ES-DE's screensaver has run for **After the screensaver has run for** (At once, or 1 to 30 min; default 9).
+
+- It's on by default when ES-DE is your Home app.
+- ES-DE has to report its screensaver: in ES-DE's *Other Settings*, turn on *Custom Event Scripts* and *Debug Mode*. The page tells you while they're off.
+- The accessibility service behind **Controller button** does the locking, so it keeps working with the service stopped. It also needs **Usage access**.
+
+### Setup
+
+What setup asked for, with the service's own settings.
+
+- **First-run setup** says *Done* once setup has reached Try It. **Run Setup Again** walks every step from Welcome, the ones already done too.
+- Under **Folders**, **ES-DE data folder → Set Folder** and **ROMs folder → Set Folder** change the folders setup picked. Each row shows the same warnings as its setup step.
+- Under **Permissions**, grouped as **Required** and **Recommended**, tap **Enable** on a row to go where it's turned on. A row says *Enabled* once it's on. If Android has stopped showing a permission's prompt (after you deny it twice), **Enable** opens the app's App Info page instead, where you can grant it by hand.
+
+| Row on the page | Needed for | Kind |
+| --- | --- | --- |
+| Display over other apps | The menu, viewer, browser and game switcher windows | Required |
+| Usage access | Knowing which app is in front | Required |
+| Controller button (accessibility service) | Opening the menu and the game switcher from the controller; also turning the screen off when idle, and Quit Game | Required |
+| Notifications | The service's notification with **Open Menu**, and capture results | Recommended |
+| Ignore battery optimization | Keeping the service alive in the background; Android can still end it when memory runs short | Recommended |
+| Shizuku | Quit Game without the game's App Info page, **Quit games left with Home**, the game switcher, and themes from ES-DE's theme downloader. See [Shizuku](shizuku.md) | Recommended |
+
+The two optional permissions are asked for where they're used: **Game sound in clips** on the [Capture](#capture) page, and **Read screenshots** by its switch there.
+
+**Controller button (accessibility service)** is an accessibility service:
+
+- Android shows it every controller button press. It passes them all through except the menu button (Back or Menu, unless you choose another on the [Menu](#menu) page), and takes that only during a game ES-DE launched, a capture or the open menu.
+- Quit Game uses it to show ES-DE afterwards. Without Shizuku, it also presses Force stop on the game's App Info page in Settings.
+- It hears which app's window comes to the front, so the game switcher can open again as soon as ES-DE is back after a game.
+
+Under **Service**:
+
+- **Start after boot** (on by default) starts the service when the device starts, once both folders are set, so the menu works without opening the app. If Android refuses the start, you get a *Tap to start ES-DE Overlay* notification instead, which starts it in one tap. Capture still asks for permission the first time.
+- **Quick settings tile → Add** puts an *ES-DE Overlay* on/off tile in the swipe-down shade, and the row says *Added* afterwards. Turning the tile on starts the service; turning it off stops it.
+
+**Stop Service**, on the home page, ends the menu and captures. Turning the screen off when ES-DE is idle keeps working, because the accessibility service does it; turn that off on the [Screen Off When Idle](#screen-off-when-idle) page.
+
+## RetroArch hotkeys
 
 With [Shizuku](shizuku.md), the app can press two of RetroArch's own hotkeys for you, as your controller would:
 
@@ -130,7 +157,7 @@ There's nothing to turn on in ES-DE Overlay: it reads the bindings from RetroArc
 
 ## Updating and uninstalling
 
-- An update from one release to the next keeps your settings, so you don't need to uninstall. An update stops the service, so tap **Start Service** again afterwards.
+- An update from one release to the next keeps your settings, so you don't need to uninstall. An update stops the service, so tap **Start Service** on the settings home page afterwards.
 - A build of your own is signed with a different key from the release APK, so Android won't install one over the other. Uninstall first, then set the app up again, because uninstalling clears its settings.
 - To uninstall, turn off *ES-DE Overlay* in Android's accessibility settings first, then uninstall it like any app. Your captures and saved guides stay in `downloaded_media`.
 
