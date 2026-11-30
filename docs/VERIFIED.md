@@ -571,3 +571,31 @@ A fourth release build, APK sha256 `8348e9dd5688377b89764c8400fa97946e6c5000d7ea
 - **Every quit saved.** No quit was force-stopped or had Exit pressed twice. 1941's `.state.auto` read back at 17:13:20 after the Select + Start quit, 17:15:57 after Quit Game and 17:18:02 after the portrait Home quit, and Super Mario World's at 17:13:47; the landscape Home quit's was overwritten by the Quit Game 21 s later before it was read. `video_shader_enable` stayed `"true"`, and no read file was left in `/data/local/tmp`.
 - **The user saw no notice and no flicker.**
 
+## Settings in pages and the first run (2026-11-30)
+
+Checked on the Nova with release builds of the `onboarding` branch, ES-DE 3.5.0 on MinUI Menu (Overlay), Shizuku-Next ready. Settings were driven by taps at `uiautomator` bounds and by `sendevent` on the controller node.
+
+- **Settings in pages,** two builds: APK sha256 `017c7e84…0291`, then `3428c0a2…e842` with the focus fix. Every value read on the old single page came back on its new page. The arrow, system Back and the controller's B returned to the home page from all seven pages, B with the page's row focused. One value changed on each page survived the activity being destroyed and created again, and the home rows showed them. The status card went from Stopped to Running and back, and with usage access off read *Not ready: Usage access* with **Enable**, which opened Android's screen. After each install, the first Capture brought Android's prompt and carried on once the user tapped Start now.
+- **The first run,** four builds, the last APK sha256 `e1f024fe…2ecc`.
+  - A cleared install (`pm clear`, app ops back to default) walked Welcome and Steps 1 to 7. Display over other apps, Usage access and Controller button each moved on by themselves on return with the permission on.
+  - The ES-DE picker opened at NOVA › ES-DE and the ROMs picker at NOVA › ROMs.
+  - After Open ES-DE, Easyland's first menu open showed *Setup is done. Try Find Guides…*, and the second didn't.
+  - An install updated over a working one opened on Settings Home. Usage access turned off brought back only its step (*Step 1 of 1*), and the accessibility service turned off only the Controller button step.
+  - The clear lost guide reading places, last-opened guides, kept pictures and the switcher's learned system order, as the user accepted.
+
+## The 1.5.0 full pass (2026-11-30)
+
+Run on the Nova with the 1.5.0 release, versionCode 10, installed with `adb install -r` over the first-run build above. Build 1 was APK sha256 `1a1ef830a5c454b68d4dad713af39db5194e710e6e71bfd463b47dbe1e45a39f`. Build 2, the same tree with the fix below, was `7b37c37b85866ad85dc03a3577f4c6d4d7ef3d85690ddabb16ac5cb7071e8ade`. Each install was checked against the installed `base.apk`'s sha256. The pass ran in full on build 1 and again in full on build 2, with the same results apart from the fault. No cleared install this time: the setup code hadn't changed since the run above.
+
+- **Update over a working install.** The app opened on Settings Home reading *Stopped* with **Start Service**, and no setup. **Start Service** gave *Running* and *The menu opens on Back or Menu during a game*.
+- **Every settings page.** All seven pages showed the same values as before the install. With the D-pad on the home page, A opened Game Switcher and B returned with its row focused. The Setup page stayed open after a visit to Android's Usage access screen from its **Disable** button.
+- **One step back.** With usage access off (`appops … GET_USAGE_STATS ignore`), the app opened on *Step 1 of 1*, Usage access. **Allow**, *Permit usage access* and Back moved it on by itself to Settings Home.
+- **Fault on build 1: Run Setup Again did nothing** straight after that. Setup had been left during the same visit, which kept settings showing until the app was next left, and Run Setup Again didn't clear that. The request was held: the next time the app was opened, it showed Welcome. Build 2 clears it with the request, and Run Setup Again then showed Welcome at once.
+- **Run Setup Again to Try It.** Welcome, then Steps 1 to 7 in order, Step 2 of 7 being ROMs folder. On the Menu button step, Select gave *Got it: Select opens the menu.* and the controller's Back *Got it: Back opens the menu.*, leaving the default. Try It read *Setup is done and the overlay is running…*, and **Open ES-DE** put ES-DE in front.
+- **The status card.** Before a launch it read *Running, but the menu hasn't opened yet* and *Start a game from ES-DE and press Back or Menu.* After Easyland launched without a press, it read *ES-DE launched Easyland and the menu button wasn't seen…*.
+- **The game switcher over ES-DE.** Back opened it in 11 ms on build 1 and 9 ms on build 2, and after each quit it opened again in 8 to 12 ms. Picking Easyland, and later Super Mario World, had ES-DE launch them.
+- **The menu in Easyland.** The first open (90 to 94 ms) showed *Setup is done. Try Find Guides: it finds walkthroughs and maps for this game.*, and the second open had no line. The first Capture brought Android's prompt; after the user's Start now, Screenshot and Video saved both. Each clip ran 14.9 s with sound and replaced the game's files, as **Replace** does. Quit Game: RetroArch exited 384 and 397 ms after Exit, and the switcher opened again after its game.
+- **The menu in Super Mario World.** On build 1 the menu opened on the main list, the game having no last guide recorded since the clear above. Guides listed the StrategyWiki guide and the VGMaps map set, and the guide opened at *Section 1 of 98*. The manual opened at *Page 1 of 16*. The next menu button press opened straight into the manual (*reopening Super Mario World.pdf*), and on build 2 the first press did. Quit Game kept a picture, two sub-frames blended, and RetroArch exited 390 and 389 ms after Exit; the switcher opened again on the game.
+- The overlay logged no warning or error, and the crash buffer had nothing from it.
+- **Restored afterwards:** Easyland's screenshot and video, from copies taken first (sha256 matched). The menu button was back to Back or Menu and usage access allowed. The home page's rows, the runtime grants, the accessibility entry and the app ops matched the start.
+

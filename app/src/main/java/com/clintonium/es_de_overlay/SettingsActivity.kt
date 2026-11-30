@@ -266,7 +266,8 @@ class SettingsActivity : ComponentActivity() {
                         SettingsPage.QUITTING -> QuittingPage()
                         SettingsPage.SWITCHER -> SwitcherPage()
                         SettingsPage.SCREEN_OFF -> ScreenOffPage()
-                        SettingsPage.SETUP -> SetupPage { setupAgain = true }
+                        // Asked for, setup shows even if it was left during this visit.
+                        SettingsPage.SETUP -> SetupPage { setupAgain = true; setupLeft = false }
                     }
                 }
             }

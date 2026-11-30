@@ -32,8 +32,9 @@ These four come from ES-DE's theme downloader and appear only in screenshots, as
 
 - **[Pixel Guide](https://github.com/rexmont/Pixel-Guide-Android)** for Android, by rexmont. Its repository states no licence.
 - **[Pocket Codex](https://www.pocketcodex.app/)** for iOS, by Anthony John Caccese ([App Store](https://apps.apple.com/us/app/pocket-codex-guides/id6754950382)).
+- **[ES-DE Companion](https://github.com/RobZombie9043/es-de-companion)** for Android, by RobZombie9043. Licence: MIT.
 
-Both showed how useful game guides are on a handheld. No code or services from either are used.
+Pixel Guide and Pocket Codex showed how useful game guides are on a handheld. The ES-DE Companion's setup wizard showed the approach the first run takes: skip what's ready, carry on after a visit to Android's settings, and read ES-DE's own settings. No code or services from any of them are used.
 
 ## Guide sources
 

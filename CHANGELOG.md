@@ -4,6 +4,14 @@ What changed in each version of ES-DE Overlay. A release's notes on GitHub are i
 
 ## Unreleased
 
+## 1.5.0 - 2026-11-30
+
+- A new install opens on a short setup instead of settings: Welcome, then the ES-DE and ROMs folders, Display over other apps, Usage access, the controller button's accessibility service and the menu button, one screen each, saying what each is for. The folder pickers open at the folders the app found. A permission step moves on by itself when you come back from Android's screen with it on, and steps already done are skipped, so an update over a working install shows none.
+- Setup ends on Try It, which starts the service and asks once for Notifications; **Open ES-DE** takes you there. The menu's first open then says setup is done and points you to **Guides**, or **Find Guides**. Until it opens, the top of settings says what the overlay has seen, such as a game ES-DE launched without the menu button being seen.
+- If something setup asked for is turned off later, such as a permission, opening the app shows that one step again. **Run Setup Again**, on the Setup page, walks every step.
+- Settings open on a home page: the overlay's status with **Start Service** or **Stop Service**, or the first thing the menu still needs and where to fix it, then a row for each page with how it's set. The pages are Guides, Capture, Menu, Quitting Games, Game Switcher, Screen Off When Idle and Setup, which holds the folders, permissions, Shizuku and the service options. A page stays open after a visit to Android's settings, and with a controller, **B** returns to the home page on the row you came from.
+- **Game sound in clips** is on the Capture page, and **Use system screenshots as game images** asks for Read screenshots when you turn it on, instead of a separate row.
+
 ## 1.4.1 - 2026-11-26
 
 - The game switcher shows upright arcade games, such as 1941 and 1943, as they were on the screen, not on their side. When RetroArch saves its auto state as it closes, Quit Game, Home and RetroArch's own *Quit* hotkey on the controller now keep a picture of the screen as they're pressed, and the switcher shows it in place of the state's picture. It's the game as it looked, shader and all. Where the shader draws each frame as two sub-frames (RetroArch's *Shader Sub-Frames* at 2), the screen is read three times at once and a bright and a dark sub-frame are blended, so the picture isn't one washed-out or dark sub-frame.
