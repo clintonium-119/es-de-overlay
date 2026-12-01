@@ -13,12 +13,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -29,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -51,17 +54,24 @@ import com.clintonium.es_de_overlay.core.SetupStep.ESDE_FOLDER
 import com.clintonium.es_de_overlay.core.SetupStep.MENU_BUTTON
 import com.clintonium.es_de_overlay.core.SetupStep.OVERLAY
 import com.clintonium.es_de_overlay.core.SetupStep.ROMS_FOLDER
+import com.clintonium.es_de_overlay.core.SetupStep.SHIZUKU
+import com.clintonium.es_de_overlay.core.SetupStep.SWITCHER
 import com.clintonium.es_de_overlay.core.SetupStep.TRY_IT
 import com.clintonium.es_de_overlay.core.SetupStep.USAGE_ACCESS
 import com.clintonium.es_de_overlay.core.SetupStep.WELCOME
+import com.clintonium.es_de_overlay.core.SwitcherNeed
 import com.clintonium.es_de_overlay.core.likelyFolder
 import com.clintonium.es_de_overlay.core.storageDocumentId
+import com.clintonium.es_de_overlay.core.switcherNeeds
 import java.io.File
 
 // Met while their step shows, these move setup on; the ES-DE folder step waits for Next to show what it found.
-private val MOVES_ON = setOf(ROMS_FOLDER, OVERLAY, USAGE_ACCESS, CONTROLLER_BUTTON)
+private val MOVES_ON = setOf(ROMS_FOLDER, OVERLAY, USAGE_ACCESS, CONTROLLER_BUTTON, SHIZUKU)
 
-/** The requirements setup has a step for that aren't ready. Reads the folders, so once per refresh. */
+private const val SHIZUKU_NEXT_DOWNLOAD = "https://github.com/rushiranpise/Shizuku-Next/releases"
+private const val SHIZUKU_HELP = "https://clintonium-119.github.io/es-de-overlay/shizuku.html"
+
+/** The steps setup has, required or optional, that aren't ready. Reads the folders, so once per refresh. */
 fun SettingsActivity.setupNotReady(): Set<SetupStep> = buildSet {
     val esde = prefs.esdeTree
     val roms = prefs.romsTree
@@ -70,6 +80,32 @@ fun SettingsActivity.setupNotReady(): Set<SetupStep> = buildSet {
     if (!Settings.canDrawOverlays(this@setupNotReady)) add(OVERLAY)
     if (!usageAccess()) add(USAGE_ACCESS)
     if (!menuServiceEnabled()) add(CONTROLLER_BUTTON)
+    if (!ShizukuShell.ready) add(SHIZUKU)
+    if (!prefs.switcher || !ShizukuShell.ready || esde?.let(::esdeSettings)?.let(::switcherNeeds)?.isEmpty() != true) add(SWITCHER)
+}
+
+/** An ES-DE menu that holds some of the switcher's needs: its path, what to do there, and each need by ES-DE's name. */
+private class EsdeMenu(val path: String, val verb: String, val needs: Map<SwitcherNeed, String>)
+
+private val SWITCHER_MENUS = listOf(
+    EsdeMenu(
+        "Other Settings", "turn on",
+        mapOf(
+            SwitcherNeed.EVENT_SCRIPTS to "Enable Custom Event Scripts",
+            SwitcherNeed.BROWSING_EVENTS to "Browsing Custom Events",
+            SwitcherNeed.DEBUG_MODE to "Debug Mode",
+        ),
+    ),
+    EsdeMenu("Game Collection Settings › Automatic Game Collections", "tick", mapOf(SwitcherNeed.LAST_PLAYED to "Last Played")),
+)
+
+/** "A", "A and B", "A, B and C". */
+private fun inWords(names: List<String>) =
+    if (names.size < 2) names.joinToString() else names.dropLast(1).joinToString(", ") + " and " + names.last()
+
+/** Opens a web page; a device with nothing to open it leaves the step as it is. */
+private fun SettingsActivity.openPage(url: String) {
+    runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
 }
 
 /**
@@ -151,6 +187,8 @@ fun SettingsActivity.Setup(steps: List<SetupStep>, notReady: Set<SetupStep>, lea
             stillOff = tried,
         ) { tried = true; openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS, withPackage = false) }
         MENU_BUTTON -> MenuButtonStep(frame, next)
+        SHIZUKU -> ShizukuStep(frame, next)
+        SWITCHER -> SwitcherStep(frame, next)
         TRY_IT -> TryItStep(frame) {
             leave()
             val esde = packageManager.getLaunchIntentForPackage(ESDE)?.takeUnless { prefs.esdeIsHome() }
@@ -163,12 +201,16 @@ fun SettingsActivity.Setup(steps: List<SetupStep>, notReady: Set<SetupStep>, lea
 /** A step's place among those showing, and where its Back goes. */
 private class Frame(val number: Int, val of: Int, val back: () -> Unit)
 
-/** The frame every step but Welcome shares: where setup is, the step's [title] and [content], Back and the step's [buttons]. */
+/**
+ * The frame every step but Welcome shares: where setup is, the step's [title], marked when [optional], its [content],
+ * Back and the step's [buttons].
+ */
 @Composable
 private fun StepFrame(
     frame: Frame,
     title: String,
     buttons: @Composable RowScope.() -> Unit,
+    optional: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
@@ -193,7 +235,18 @@ private fun StepFrame(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
         ) {
-            Text(title, style = MaterialTheme.typography.headlineMedium)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(title, style = MaterialTheme.typography.headlineMedium)
+                if (optional) {
+                    Text(
+                        "Optional",
+                        Modifier.border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             content()
         }
         Row(Modifier.fillMaxWidth().padding(bottom = 20.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -239,7 +292,10 @@ private fun Welcome(next: () -> Unit) {
                     }
                 }
             }
-            Note("Setup takes two folders and three permissions. Each step says what it's for, and steps that are already done are skipped.")
+            Note(
+                "Setup takes two folders and three permissions, then offers Shizuku and the game switcher, which you " +
+                    "can skip. Each step says what it's for, and steps that are already done are skipped.",
+            )
         }
         Row(Modifier.fillMaxWidth().padding(bottom = 20.dp), horizontalArrangement = Arrangement.End) {
             Button(onClick = next) { Text("Set Up") }
@@ -413,6 +469,120 @@ private fun SettingsActivity.MenuButtonStep(frame: Frame, next: () -> Unit) {
 }
 
 /**
+ * Optional: Shizuku's state with the one button that gets it further. Becoming ready while the step shows moves setup
+ * on; Skip changes nothing.
+ */
+@Composable
+private fun SettingsActivity.ShizukuStep(frame: Frame, next: () -> Unit) {
+    val tick = refresh
+    val state = remember(tick) { ShizukuShell.state(this) }
+    StepFrame(
+        frame,
+        "Shizuku",
+        optional = true,
+        buttons = {
+            if (state == ShizukuShell.State.READY) {
+                Button(onClick = next) { Text("Next") }
+            } else {
+                OutlinedButton(onClick = next) { Text("Skip") }
+                when (state) {
+                    ShizukuShell.State.NOT_INSTALLED -> Button(onClick = { openPage(SHIZUKU_NEXT_DOWNLOAD) }) { Text("Get Shizuku-Next") }
+                    ShizukuShell.State.NOT_RUNNING -> Button(onClick = ::openShizuku) { Text("Open Shizuku") }
+                    else -> Button(onClick = ::openShizuku) { Text("Allow") }
+                }
+            }
+        },
+    ) {
+        Body(
+            "A helper app that runs with adb's permissions. With it, Quit Game ends a game without showing its App " +
+                "Info page, the game switcher works, and the menu can use themes from ES-DE's theme downloader.",
+        )
+        when (state) {
+            ShizukuShell.State.NOT_INSTALLED -> Found(
+                false, "Not installed",
+                "Get Shizuku-Next opens its download page. It starts itself when the device starts, so you set it up " +
+                    "once. Install it, then come back here.",
+            )
+            ShizukuShell.State.NOT_RUNNING -> {
+                Found(
+                    false, "Installed, not running",
+                    "Open Shizuku and start it. With no computer, use Wireless debugging: Shizuku walks you through " +
+                        "pairing. In Shizuku-Next, then turn on Start on boot, so it's running after every restart.",
+                )
+                // Its text lines up with the box's edge.
+                TextButton(onClick = { openPage(SHIZUKU_HELP) }, Modifier.offset(x = (-12).dp)) { Text("How to Start It") }
+            }
+            ShizukuShell.State.NOT_ALLOWED -> Found(
+                false, "Running, not allowed",
+                "Allow shows Shizuku's own question. Allow ES-DE Overlay there, and setup moves on by itself.",
+            )
+            ShizukuShell.State.READY -> Found(true, "Ready", null)
+        }
+    }
+}
+
+/** One of the switcher's needs, ticked or crossed, with [after] in the quieter colour. */
+@Composable
+private fun Tick(ok: Boolean, name: String, after: String? = null) {
+    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+    val error = MaterialTheme.colorScheme.error
+    Text(
+        buildAnnotatedString {
+            withStyle(SpanStyle(color = if (ok) MaterialTheme.colorScheme.primary else error)) { append(if (ok) "✓ " else "✗ ") }
+            withStyle(SpanStyle(color = if (ok) quiet else error)) { append(name) }
+            after?.let { withStyle(SpanStyle(color = quiet)) { append(it) } }
+        },
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}
+
+/**
+ * Optional: what the switcher needs, ticked from what's true now, with Turn On and Skip. It never waits for the ticks,
+ * and with the switch already on offers Next alone.
+ */
+@Composable
+private fun SettingsActivity.SwitcherStep(frame: Frame, next: () -> Unit) {
+    val tick = refresh
+    val esde = prefs.esdeTree
+    val shizuku = remember(tick) { ShizukuShell.ready }
+    // Settings that can't be read show every need crossed.
+    val missing = remember(tick, esde) { esde?.let(::esdeSettings)?.let(::switcherNeeds) } ?: SwitcherNeed.entries
+    val button = keyName(prefs.menuKey).removeSuffix(" (default)")
+    StepFrame(
+        frame,
+        "Game switcher",
+        optional = true,
+        buttons = {
+            if (prefs.switcher) {
+                Button(onClick = next) { Text("Next") }
+            } else {
+                OutlinedButton(onClick = next) { Text("Skip") }
+                Button(onClick = { prefs.switcher = true; next() }) { Text("Turn On") }
+            }
+        },
+    ) {
+        Body("In ES-DE, $button lists the games you played last, each with a picture of where you left it. Pick one and ES-DE starts it.")
+        Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+            // Tight, so the note below fits a 480 dp screen without scrolling.
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Tick(shizuku, "Shizuku", if (shizuku) null else " · set it up later on the Setup page")
+                for (menu in SWITCHER_MENUS) {
+                    Text(
+                        "In ES-DE › ${menu.path}, ${menu.verb}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        for ((need, name) in menu.needs) Tick(need !in missing, name)
+                    }
+                }
+            }
+        }
+        Note("ES-DE keeps its button until all five are ticked. Change them in ES-DE now or later: the Game Switcher page in settings keeps this list.")
+    }
+}
+
+/**
  * Setup's last step, which finishes setup on arrival: the service starts, Notifications are asked for once, and the
  * menu's next open says setup is done.
  */
@@ -431,8 +601,26 @@ private fun SettingsActivity.TryItStep(frame: Frame, openEsde: () -> Unit) {
         refresh++
     }
     val button = keyName(prefs.menuKey).removeSuffix(" (default)")
+    val tick = refresh
+    val esde = prefs.esdeTree
+    val switcher = prefs.switcher
+    // What the switcher still needs in ES-DE, by menu; none with the switch off or settings that can't be read.
+    val toDo = remember(tick, esde, switcher) {
+        val missing = esde?.takeIf { switcher }?.let(::esdeSettings)?.let(::switcherNeeds).orEmpty()
+        SWITCHER_MENUS.mapNotNull { menu ->
+            menu.needs.filterKeys { it in missing }.values.toList().takeIf { it.isNotEmpty() }?.let { "${menu.path} › ${inWords(it)}" }
+        }
+    }
     StepFrame(frame, "Try it", buttons = { Button(onClick = openEsde) { Text("Open ES-DE") } }) {
         Body("Setup is done and the overlay is running. Start any game from ES-DE, then press $button.")
+        if (toDo.isNotEmpty()) {
+            Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("For the game switcher, still to do in ES-DE:", style = MaterialTheme.typography.bodyMedium)
+                    for (line in toDo) Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
         Note("From now on this app opens on your settings. If the menu doesn't open, look there: the top of the screen says what the overlay saw.")
     }
 }

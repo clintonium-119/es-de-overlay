@@ -1,6 +1,9 @@
 package com.clintonium.es_de_overlay.core
 
-/** Setup's screens, in order. The ones between Welcome and Menu button each stand for a requirement. */
+/**
+ * Setup's screens, in order. The ones between Welcome and Menu button each stand for a requirement; the ones after
+ * it, before Try It, are optional.
+ */
 enum class SetupStep {
     WELCOME,
     ESDE_FOLDER,
@@ -9,21 +12,26 @@ enum class SetupStep {
     USAGE_ACCESS,
     CONTROLLER_BUTTON,
     MENU_BUTTON,
+    SHIZUKU,
+    SWITCHER,
     TRY_IT,
 }
 
 private val FIRST_RUN_ONLY = setOf(SetupStep.WELCOME, SetupStep.MENU_BUTTON, SetupStep.TRY_IT)
 
+private val OPTIONAL = setOf(SetupStep.SHIZUKU, SetupStep.SWITCHER)
+
 /**
  * The setup steps to show, in order. A requirement's step shows while it's in [notReady]. A first run, a setup never
- * [walked] through that finds something not ready or has [started], adds Welcome, Menu button and Try It; [started]
- * keeps them once the last requirement is met mid-run. Run Setup [again] shows every step. A setup never walked
- * through with everything ready gives none: the install counts as set up.
+ * [walked] through that finds a requirement not ready or has [started], adds Welcome, Menu button and Try It, and the
+ * optional steps in [notReady]; [started] keeps them once the last requirement is met mid-run. Optional steps never
+ * make a first run, so they never start setup or bring it back. Run Setup [again] shows every step. A setup never
+ * walked through with every requirement ready gives none: the install counts as set up.
  */
 fun setupSteps(notReady: Set<SetupStep>, walked: Boolean, started: Boolean = false, again: Boolean = false): List<SetupStep> {
     if (again) return SetupStep.entries
-    val firstRun = !walked && (notReady.isNotEmpty() || started)
-    return SetupStep.entries.filter { it in notReady || firstRun && it in FIRST_RUN_ONLY }
+    val firstRun = !walked && ((notReady - OPTIONAL).isNotEmpty() || started)
+    return SetupStep.entries.filter { it in notReady && (it !in OPTIONAL || firstRun) || firstRun && it in FIRST_RUN_ONLY }
 }
 
 /** The ES-DE folder holds these once ES-DE has run; an empty folder of the same name elsewhere doesn't. */

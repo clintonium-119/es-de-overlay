@@ -4,6 +4,13 @@ What changed in each version of ES-DE Overlay. A release's notes on GitHub are i
 
 ## Unreleased
 
+## 1.5.1 - 2026-12-01
+
+- Setup offers Shizuku after the menu button, on a screen you can skip. It says where Shizuku stands, with one button to get it further: **Get Shizuku-Next** opens its download page, **Open Shizuku** and **How to Start It** help start it, and **Allow** shows Shizuku's own question. Once Shizuku is ready, setup moves on by itself.
+- Then it offers the game switcher: the screen ticks the five things it needs, Shizuku and four ES-DE settings, under the ES-DE menus that hold them. **Turn On** turns the switcher on and **Skip** leaves it off; neither waits for the ticks.
+- With the switcher on, Try It lists what ES-DE still needs for it. Welcome says setup offers Shizuku and the game switcher, which you can skip.
+- The two show in a first run only while they're not ready, and skipping them never brings setup back. An update over a working install shows no setup and leaves the switcher as it was. **Run Setup Again** walks them too.
+
 ## 1.5.0 - 2026-11-30
 
 - A new install opens on a short setup instead of settings: Welcome, then the ES-DE and ROMs folders, Display over other apps, Usage access, the controller button's accessibility service and the menu button, one screen each, saying what each is for. The folder pickers open at the folders the app found. A permission step moves on by itself when you come back from Android's screen with it on, and steps already done are skipped, so an update over a working install shows none.

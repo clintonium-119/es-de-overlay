@@ -104,7 +104,7 @@ With [Shizuku](shizuku.md) and RetroArch's *Quit* hotkey on a controller button 
 
 ## Game Switcher
 
-Turn on **Switch games from ES-DE**, on the **Game Switcher** page of settings, and the menu button in ES-DE lists the games you played last, newest first. It's off by default, and it needs [Shizuku](shizuku.md) and four ES-DE settings: [Set up](setup.md#game-switcher) lists them. Until every line of its checklist is ticked, ES-DE keeps its button.
+Turn on **Switch games from ES-DE**, on the **Game Switcher** page of settings, and the menu button in ES-DE lists the games you played last, newest first. Setup offers to turn it on, and it's off until you do. It needs [Shizuku](shizuku.md) and four ES-DE settings: [Set up](setup.md#game-switcher) lists them. Until every line of its checklist is ticked, ES-DE keeps its button.
 
 - **Left** and **Right** move between games, **A** picks one and **B** closes the switcher.
 - Pick a game and ES-DE starts it. The game's picture stays on screen while the app sends ES-DE the key presses that move its own lists to that game and launch it, so the launch is ES-DE's own. Leave the D-pad alone until the game starts.

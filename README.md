@@ -33,7 +33,7 @@ The same menu in six ES-DE themes. The first is a [fork of minui-menu-es-de](htt
 
 ### Game Switcher
 
-Turn it on, and the menu button in ES-DE lists the games you played last, each with a picture of where you left it: a save state's picture from RetroArch, PPSSPP or ARMSX2, or one the app kept when you quit. Pick a game and ES-DE starts it. It's off by default and needs [Shizuku](https://clintonium-119.github.io/es-de-overlay/shizuku.html) and four ES-DE settings. [More about the Game Switcher](https://clintonium-119.github.io/es-de-overlay/use.html#game-switcher).
+Turn it on, and the menu button in ES-DE lists the games you played last, each with a picture of where you left it: a save state's picture from RetroArch, PPSSPP or ARMSX2, or one the app kept when you quit. Pick a game and ES-DE starts it. Setup offers to turn it on, and it needs [Shizuku](https://clintonium-119.github.io/es-de-overlay/shizuku.html) and four ES-DE settings. [More about the Game Switcher](https://clintonium-119.github.io/es-de-overlay/use.html#game-switcher).
 
 ## Get it
 
@@ -54,7 +54,7 @@ The app was developed and tested on a Retroid Pocket Nova.
 
 ## Set up
 
-Open ES-DE Overlay. Its first run walks you through picking your ES-DE and ROMs folders, three permissions and the menu button, then starts the service. Then press Back or Menu in a game. After a restart, the app starts again by itself. The [setup guide](https://clintonium-119.github.io/es-de-overlay/setup.html) walks you through it, says what each permission is for, and covers the optional settings, including [Shizuku](https://clintonium-119.github.io/es-de-overlay/shizuku.html) for quitting games directly.
+Open ES-DE Overlay. Its first run walks you through picking your ES-DE and ROMs folders, three permissions and the menu button, offers Shizuku and the game switcher, then starts the service. Then press Back or Menu in a game. After a restart, the app starts again by itself. The [setup guide](https://clintonium-119.github.io/es-de-overlay/setup.html) walks you through it, says what each permission is for, and covers the optional settings, including [Shizuku](https://clintonium-119.github.io/es-de-overlay/shizuku.html) for quitting games directly.
 
 ## Build from source
 

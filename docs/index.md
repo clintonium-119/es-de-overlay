@@ -108,7 +108,7 @@ The menu also has the game's manual, its ES-DE info and **Quit Game**. [Use](use
 <div class="feature" markdown="1">
 <div markdown="1">
 
-**Back to the game you were playing, from ES-DE.** Turn on the Game Switcher, and the menu button in ES-DE lists the games you played last, each with a picture of where you left it: a save state's picture from RetroArch, PPSSPP or ARMSX2, or one the app kept when you quit. Pick a game and ES-DE starts it. Quit that game and the switcher is there again, ready for the next. It's off by default, and needs [Shizuku](shizuku.md) and four ES-DE settings. [Game Switcher](use.md#game-switcher) has the details.
+**Back to the game you were playing, from ES-DE.** Turn on the Game Switcher, and the menu button in ES-DE lists the games you played last, each with a picture of where you left it: a save state's picture from RetroArch, PPSSPP or ARMSX2, or one the app kept when you quit. Pick a game and ES-DE starts it. Quit that game and the switcher is there again, ready for the next. Setup offers to turn it on, and it needs [Shizuku](shizuku.md) and four ES-DE settings. [Game Switcher](use.md#game-switcher) has the details.
 
 </div>
 <div markdown="1">
