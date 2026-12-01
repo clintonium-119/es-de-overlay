@@ -5,6 +5,8 @@ import com.clintonium.es_de_overlay.core.SetupStep.ESDE_FOLDER
 import com.clintonium.es_de_overlay.core.SetupStep.MENU_BUTTON
 import com.clintonium.es_de_overlay.core.SetupStep.OVERLAY
 import com.clintonium.es_de_overlay.core.SetupStep.ROMS_FOLDER
+import com.clintonium.es_de_overlay.core.SetupStep.SHIZUKU
+import com.clintonium.es_de_overlay.core.SetupStep.SWITCHER
 import com.clintonium.es_de_overlay.core.SetupStep.TRY_IT
 import com.clintonium.es_de_overlay.core.SetupStep.USAGE_ACCESS
 import com.clintonium.es_de_overlay.core.SetupStep.WELCOME
@@ -14,13 +16,42 @@ import org.junit.Test
 
 class SetupTest {
     private val requirements = setOf(ESDE_FOLDER, ROMS_FOLDER, OVERLAY, USAGE_ACCESS, CONTROLLER_BUTTON)
+    private val optional = setOf(SHIZUKU, SWITCHER)
 
     @Test
-    fun `a first run with nothing ready gives all eight steps in order`() {
+    fun `a first run with nothing ready gives all ten steps in order`() {
         assertEquals(
-            listOf(WELCOME, ESDE_FOLDER, ROMS_FOLDER, OVERLAY, USAGE_ACCESS, CONTROLLER_BUTTON, MENU_BUTTON, TRY_IT),
-            setupSteps(requirements, walked = false),
+            listOf(WELCOME, ESDE_FOLDER, ROMS_FOLDER, OVERLAY, USAGE_ACCESS, CONTROLLER_BUTTON, MENU_BUTTON, SHIZUKU, SWITCHER, TRY_IT),
+            setupSteps(requirements + optional, walked = false),
         )
+    }
+
+    @Test
+    fun `a first run with Shizuku ready leaves out its step`() {
+        assertEquals(
+            listOf(WELCOME, ESDE_FOLDER, ROMS_FOLDER, OVERLAY, USAGE_ACCESS, CONTROLLER_BUTTON, MENU_BUTTON, SWITCHER, TRY_IT),
+            setupSteps(requirements + SWITCHER, walked = false),
+        )
+    }
+
+    @Test
+    fun `only the optional steps not ready and setup never walked through gives no steps`() {
+        assertEquals(emptyList<SetupStep>(), setupSteps(optional, walked = false))
+    }
+
+    @Test
+    fun `setup walked through with the optional steps not ready gives no steps`() {
+        assertEquals(emptyList<SetupStep>(), setupSteps(optional, walked = true))
+    }
+
+    @Test
+    fun `setup walked through, Usage access off and the optional steps not ready gives only the Usage access step`() {
+        assertEquals(listOf(USAGE_ACCESS), setupSteps(optional + USAGE_ACCESS, walked = true))
+    }
+
+    @Test
+    fun `a first run that has met its last requirement keeps the optional steps not ready`() {
+        assertEquals(listOf(WELCOME, MENU_BUTTON, SHIZUKU, SWITCHER, TRY_IT), setupSteps(optional, walked = false, started = true))
     }
 
     @Test
@@ -47,8 +78,11 @@ class SetupTest {
     }
 
     @Test
-    fun `Run Setup Again with everything ready gives all eight steps`() {
-        assertEquals(SetupStep.entries, setupSteps(emptySet(), walked = true, again = true))
+    fun `Run Setup Again with everything ready gives every step, the optional ones too`() {
+        assertEquals(
+            listOf(WELCOME, ESDE_FOLDER, ROMS_FOLDER, OVERLAY, USAGE_ACCESS, CONTROLLER_BUTTON, MENU_BUTTON, SHIZUKU, SWITCHER, TRY_IT),
+            setupSteps(emptySet(), walked = true, again = true),
+        )
     }
 
     @Test

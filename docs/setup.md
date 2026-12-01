@@ -9,7 +9,7 @@ Download `es-de-overlay-<version>.apk` from the [latest release](https://github.
 
 ## The first run
 
-Open **ES-DE Overlay** (ES-DE also lists it under Android Apps). The first time, it walks you through setup: two folders, three permissions and the menu button, one screen each. A step that's already done is skipped, so an update over a working install shows none. Each screen has **Back** and says where you are (*Step 2 of 7*).
+Open **ES-DE Overlay** (ES-DE also lists it under Android Apps). The first time, it walks you through setup: two folders, three permissions and the menu button, one screen each, then offers Shizuku and the game switcher, which you can skip. A step that's already done is skipped, so an update over a working install shows none. Each screen has **Back** and says where you are (*Step 2 of 9*).
 
 ![Setup's Welcome screen: what the menu opens during a game and what setup takes, with Set Up](images/setup.png)
 
@@ -23,9 +23,16 @@ Open **ES-DE Overlay** (ES-DE also lists it under Android Apps). The first time,
 6. **Controller button**, the accessibility service that sees your menu button. Tap **Turn On**, turn on *ES-DE Overlay* in Android's accessibility settings, and answer Android's question about full control. [Setup](#setup) says what the service does.
    - Android 13 can refuse to turn on an accessibility service for an app installed from a browser or file manager, with a *Restricted setting* message. If you come back with the service still off, the step says so: tap **Open App Info**, tap the menu at the top right, tap **Allow restricted settings**, then turn the service on again. See [Google's help page](https://support.google.com/android/answer/12623953). On the Nova it was tested on, installed from a file manager, the service turned on without that message.
 7. **Menu button**: press the controller button that should open the menu. It's Back or Menu until you press another, and the step names the one it heard. The D-pad and **A** still work the screen and **B** goes back, so those, **X**, **Y**, the shoulder buttons and Home can't be chosen. Tap **Next**.
-8. **Try it**: setup is done and the service is running. Android asks once for Notifications, which the service's notification with **Open Menu** needs. Tap **Open ES-DE**, start any game and press your menu button. The menu opens over the game, and its first open says *Setup is done.* and points you to **Guides** (or **Find Guides**), which finds walkthroughs and maps for the game. [Use](use.md) goes through the menu.
+8. **Shizuku** (optional), the helper that lets Quit Game end a game without showing its App Info page, runs the game switcher, and reads themes from ES-DE's theme downloader. The screen says where Shizuku stands, with one button to get it further and **Skip**:
+   - *Not installed*: **Get Shizuku-Next** opens its download page. Shizuku-Next starts itself when the device starts, so you set it up once. Install it and come back.
+   - *Installed, not running*: **Open Shizuku** and start it; **How to Start It** opens [Shizuku](shizuku.md). In Shizuku-Next, then turn on *Start on boot*.
+   - *Running, not allowed*: **Allow** shows Shizuku's own question. Allow *ES-DE Overlay* there.
 
-From then on the app opens on its settings. If you leave setup with **Back** before it's done, it shows again the next time you open the app. If something it set up is turned off later, such as a permission, the app shows that one step again. **Run Setup Again**, on the [Setup](#setup) page, walks every step from Welcome.
+   Once Shizuku is ready, setup moves on by itself.
+9. **Game switcher** (optional): in ES-DE, your menu button lists the games you played last, and ES-DE starts the one you pick. The screen ticks the five things it needs, as they are now: Shizuku; *Enable Custom Event Scripts*, *Browsing Custom Events* and *Debug Mode* under *Other Settings* in ES-DE; and *Last Played* under *Game Collection Settings* › *Automatic Game Collections*. Tap **Turn On** to turn the switcher on, or **Skip** to leave it off. Neither waits for the ticks: ES-DE keeps its button until all five are ticked, and the [Game Switcher](#game-switcher) page keeps the list. With the switcher already on, the step offers **Next**.
+10. **Try it**: setup is done and the service is running. Android asks once for Notifications, which the service's notification with **Open Menu** needs. With the game switcher on, it also lists what ES-DE still needs for it, under the menu that holds each. Tap **Open ES-DE**, start any game and press your menu button. The menu opens over the game, and its first open says *Setup is done.* and points you to **Guides** (or **Find Guides**), which finds walkthroughs and maps for the game. [Use](use.md) goes through the menu.
+
+From then on the app opens on its settings. If you leave setup with **Back** before it's done, it shows again the next time you open the app. If something it set up is turned off later, such as a permission, the app shows that one step again. Shizuku and the game switcher show in a first run only while they're not ready, and skipping them never brings setup back: set them up later on the Setup and Game Switcher pages. **Run Setup Again**, on the [Setup](#setup) page, walks every step from Welcome, the optional ones too.
 
 Android asks for permission to capture the screen the first time you pick Capture, not during setup. See [Capture](use.md#capture).
 
@@ -78,7 +85,7 @@ With Shizuku, Quit Game also ends a game without showing its App Info page. Over
 
 ### Game Switcher
 
-The [game switcher](use.md#game-switcher) lists the games you played last when you press the menu button in ES-DE, and has ES-DE start the one you pick. On this page, turn on **Switch games from ES-DE** (off by default). It opens once every line below the switch is ticked, and ES-DE keeps its button until then. The home page's row says *On · needs 1 thing* while one isn't. A line marked ✗ says how to fix it:
+The [game switcher](use.md#game-switcher) lists the games you played last when you press the menu button in ES-DE, and has ES-DE start the one you pick. On this page, turn on **Switch games from ES-DE**, or tap **Turn On** in setup's Game switcher step; it's off until you do. It opens once every line below the switch is ticked, and ES-DE keeps its button until then. The home page's row says *On · needs 1 thing* while one isn't. A line marked ✗ says how to fix it:
 
 | Line on the page | Where to turn it on |
 | --- | --- |

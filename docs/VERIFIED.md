@@ -599,3 +599,27 @@ Run on the Nova with the 1.5.0 release, versionCode 10, installed with `adb inst
 - The overlay logged no warning or error, and the crash buffer had nothing from it.
 - **Restored afterwards:** Easyland's screenshot and video, from copies taken first (sha256 matched). The menu button was back to Back or Menu and usage access allowed. The home page's rows, the runtime grants, the accessibility entry and the app ops matched the start.
 
+## Shizuku and the game switcher in setup (2026-12-01)
+
+Run on the Nova with release builds of 1.5.1 (versionCode 11), ES-DE 3.5.0 as Home, Shizuku-Next. Build 1 was APK sha256 `98f9e0ed2730feb947bc101698a8ed20e81308aa063844705d28f600aac62d4a`. Build 2, the same tree with the two layout fixes below, was `d6991f91c0fc166ea0fe0f5bb6b7b4cae16e189cc0aa4e513856fb0948af97fd`. Each install was checked against the installed `base.apk`'s sha256. Every scenario ran on build 1. The ones the fixes touch ran again on build 2. Screens were driven by taps at `uiautomator` bounds, and ES-DE's menus by `sendevent` on the controller node.
+
+- **Update over 1.5.0.** With the switch turned off on 1.5.0, build 1 installed over it opened on Settings Home with no setup, and Game Switcher read *Off*.
+- **A cleared install** (`pm clear`, app ops back to default, the overlay's Shizuku permission turned off in Shizuku-Next first) walked Welcome and Steps 1 to 9. It was recorded on video. ES-DE's four switcher settings were off.
+  - Steps 1 to 6 went as in 1.5.0's first run. Step 7, Shizuku, read *Running, not allowed*. **Allow** brought Shizuku's own question, and *Always allow* moved setup on to Step 8 by itself.
+  - Step 8, Game switcher, ticked Shizuku and crossed the four ES-DE settings. It stayed put for 5 s. **Turn On** went to Try It, and Game Switcher then read *On · needs 4 things*.
+  - Try It asked for Notifications once, then listed *Other Settings › Enable Custom Event Scripts, Browsing Custom Events and Debug Mode* and *Game Collection Settings › Automatic Game Collections › Last Played*, with **Open ES-DE** showing.
+- **Shizuku's states** from Run Setup Again:
+  - *Running, not allowed*, after turning the permission off in Shizuku-Next.
+  - *Installed, not running*, after stopping `shizuku_server`, which the step showed at once. **How to Start It** opened the docs site's Shizuku page in Chrome, and **Open Shizuku** opened Shizuku-Next.
+  - *Not installed*, with Shizuku-Next disabled by `pm disable-user`. **Get Shizuku-Next** opened `github.com/rushiranpise/Shizuku-Next/releases`.
+  - **Skip** moved on from each of the three, leaving Shizuku as it was. The Game switcher step then crossed Shizuku with *set it up later on the Setup page*.
+  - With Shizuku ready, the step read *✓ Ready* with **Next** alone. `pm clear` kept Shizuku's allow, which is why it was turned off first.
+- **A second cleared install, on build 2, with Shizuku left allowed.** It counted *Step 1 of 8*, and Next on Menu button (*Step 6 of 8*) went straight to Game switcher (*Step 7 of 8*), with no Shizuku step. **Turn On** led to Try It, *Step 8 of 8*, with no list, since ES-DE's settings were back on by then.
+- **The ticks follow ES-DE.** Run Setup Again was left on the Game switcher step. Browsing Custom Events was turned off in ES-DE's Other Settings, and coming back crossed it alone, without moving on. Try It then listed *Other Settings › Browsing Custom Events*. ES-DE wrote `es_settings.xml` when its Other Settings menu was left, not on the toggle. On build 2, turning all four back on in ES-DE ticked all five, and Try It showed no list.
+- **Skip leaves the switch off.** With the switch off, Run Setup Again's Game switcher step offered **Skip** and **Turn On**. Skip went to Try It with no list, and Game Switcher still read *Off*. With the switch on, the step offered **Next** alone.
+- **Faults on build 1, fixed in build 2:**
+  - On the Game switcher step, the note's second line was cut off above the buttons, 12 dp too tall for the 480 dp screen. Build 2's tighter list shows it whole, with Shizuku ticked or crossed.
+  - **How to Start It** sat 12 dp in from the box's edge. On build 2 it lines up with the box, and still opens the page.
+- The overlay logged no warning or error, and the crash buffer had nothing from it.
+- **Restored afterwards:** ES-DE's four settings, Shizuku-Next running (Wireless, as before) with the overlay allowed and Shizuku-Next enabled again, the switch on, and **Quit games left with Home** on. After the second clear these were set again, and every settings page then matched the values read before the run, as did the folders, the runtime grants and the accessibility entry. The clears lost guide reading places, last-opened guides, kept pictures and the switcher's learned system order, as the user accepted.
+
