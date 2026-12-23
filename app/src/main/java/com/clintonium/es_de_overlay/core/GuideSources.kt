@@ -266,12 +266,16 @@ fun strategyWikiParseUrl(page: String) = "https://strategywiki.org/w/api.php?act
 /** The article HTML in an `action=parse` XML response; null for an `<error>` such as `missingtitle`. */
 fun parsedText(xml: InputStream): String? = parsedPage(xml)?.second
 
-/** The page title (after redirects) and article HTML in an `action=parse` XML response; null for an `<error>`. */
+/**
+ * The page title (after redirects) and article HTML in an `action=parse` XML response; null for an `<error>`. The
+ * wiki writes some underscores as `&#95;`, in class names too (`nav&#95;box`); they're decoded, so a class reads one way.
+ */
 fun parsedPage(xml: InputStream): Pair<String, String>? {
     val doc = xmlDocument(xml.reader().readText()) ?: throw IOException("StrategyWiki's answer isn't well-formed or has a DOCTYPE")
     if (doc.getElementsByTagName("error").length > 0) return null
     val parse = doc.getElementsByTagName("parse").item(0) as? Element ?: return null
-    return parse.getAttribute("title") to (parse.getElementsByTagName("text").item(0)?.textContent ?: return null)
+    val html = parse.getElementsByTagName("text").item(0)?.textContent ?: return null
+    return parse.getAttribute("title") to html.replace("&#95;", "_")
 }
 
 /**

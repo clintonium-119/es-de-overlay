@@ -4,6 +4,8 @@ What changed in each version of ES-DE Overlay. A release's notes on GitHub are i
 
 ## Unreleased
 
+- StrategyWiki guides no longer repeat the site's navigation links at the top and bottom of every section, and their contents are in the wiki's order again. The wiki changed how it writes its pages in November. A guide saved with the links in it is fixed by saving it again from **Find Guides**.
+
 ## 1.5.1 - 2026-12-01
 
 - Setup offers Shizuku after the menu button, on a screen you can skip. It says where Shizuku stands, with one button to get it further: **Get Shizuku-Next** opens its download page, **Open Shizuku** and **How to Start It** help start it, and **Allow** shows Shizuku's own question. Once Shizuku is ready, setup moves on by itself.
