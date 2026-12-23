@@ -107,6 +107,18 @@ class GuideSourcesTest {
         assertEquals(listOf("Super Metroid", "Super Metroid/Bosses"), guidePages("Super Metroid", toc))
     }
 
+    /** The wiki has written the underscores in its class names as `&#95;` since November 2026. */
+    @Test
+    fun `navigation boxes go when their class has an escaped underscore`() {
+        fun link(page: String) = "<a href=\"/wiki/Crystalis/$page\">$page</a>"
+        fun nav(kind: String) = "<div class=\"nav&#95;box $kind&#95;nav noprint\"><div>${link("Walkthrough")}</div></div>"
+        val html = nav("header") + "<p>${link("Controls")} ${link("Walkthrough")}</p>" + nav("footer")
+        val parsed = parsedText("<api><parse title=\"Crystalis\"><text>${escapeHtml(html)}</text></parse></api>".byteInputStream())!!
+        val pages = guidePages("Crystalis", parsed)
+        assertEquals(listOf("Crystalis", "Crystalis/Controls", "Crystalis/Walkthrough"), pages)
+        assertEquals("<p><a href=\"#s2\">Controls</a> <a href=\"#s3\">Walkthrough</a></p>", wikiSection("Leaf", parsed, pages).first.html)
+    }
+
     @Test
     fun `a wiki page becomes a section without site chrome`() {
         val (section, images) = wikiSection("Crateria", parsed("strategywiki-super-metroid-page.xml"), pages)
